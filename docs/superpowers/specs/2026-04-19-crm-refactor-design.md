@@ -1,113 +1,138 @@
-# CRM — Refactorisation globale : Design Spec
-
-**Date :** 2026-04-19  
-**Stack :** Vite + React 18 + TypeScript + TailwindCSS + Shadcn UI  
-**Décisions clés :** tRPC (backend) · Prisma (ORM) · PostgreSQL 16 (Docker) · Glassmorphism subtil (UI)
+# CRM Refactoring — Design Spec
+Date: 2026-04-19  
+Stack: Vite · React 18 · TypeScript · TailwindCSS · Shadcn UI · Express · Prisma · PostgreSQL
 
 ---
 
-## Phase 1 — Architecture, imports et UI
+## Contexte
 
-### 1.1 Correction de la structure des fichiers
+Application CRM B2B (Responsage Prospector) pour identifier et prospecter des contacts dans de grandes entreprises françaises. Le projet est actuellement 100% frontend avec des données statiques (`mockData.ts`). Trois phases de refactorisation sont prévues.
 
-**Problème :** Le `@` alias Vite pointe vers `src/`, mais tout le code est dans `src/component/`. Les imports dans `App.tsx` et les pages utilisent déjà les chemins cibles corrects (`@/components/`, `@/context/`, `@/data/`, etc.) — ils ne résolvent pas parce que les dossiers n'existent pas aux bons emplacements.
+---
 
-**Fix :** Réorganisation structurelle sans réécriture de logique.
+## Phase 1 — Correction de l'architecture, imports et design
 
-Structure cible sous `src/` :
+### 1.1 Structure des fichiers
+
+**Problème actuel :** code dans `src/component/` (singulier), tous les imports utilisent `@/components` (pluriel) → tout est cassé. `main.tsx` est dans `src/component/` au lieu de `src/`. La page `Database` est importée dans `App.tsx` mais le fichier n'existe pas.
+
+**Structure cible :**
 
 ```
 src/
-  main.tsx
-  index.css
-  App.tsx
-  vite-env.d.ts
-  components/
-    ui/               ← shadcn (inchangé)
-    layout/           ← AppLayout.tsx, AppSidebar.tsx
-    crm/              ← ContactCard, ContactDetailPanel, AddContactDialog, NetworkGraph
-  context/
-    CRMContext.tsx
-  data/
-    mockData.ts       ← temporaire jusqu'à Phase 2
-  types/
-    crm.ts
-  hooks/
-    use-toast.ts
-  lib/
-    utils.ts
-  utils/
-    scoring.ts
-  pages/
-    Dashboard.tsx
-    Prospecting.tsx
-    NetworkMap.tsx
-    SavedLists.tsx
-    Settings.tsx
-    Database.tsx
-    NotFound.tsx
+├── main.tsx
+├── index.css
+├── App.tsx
+├── App.css
+├── vite-env.d.ts
+├── components/
+│   ├── ui/               ← Shadcn (inchangés)
+│   ├── crm/              ← renommé depuis CRM/ (lowercase)
+│   │   ├── ContactCard.tsx
+│   │   ├── ContactDetailPanel.tsx
+│   │   ├── AddContactDialog.tsx
+│   │   └── NetworkGraph.tsx
+│   ├── layout/
+│   │   ├── AppLayout.tsx
+│   │   └── AppSidebar.tsx
+│   └── NavLink.tsx
+├── context/
+│   └── CRMContext.tsx
+├── data/
+│   └── mockData.ts       ← temporaire, remplacé en Phase 2
+├── hooks/
+│   └── use-toast.ts
+├── lib/
+│   └── utils.ts
+├── pages/
+│   ├── Dashboard.tsx
+│   ├── Prospecting.tsx
+│   ├── Database.tsx      ← à créer (manquant)
+│   ├── NetworkMap.tsx    ← renommé depuis networkMap.tsx
+│   ├── SavedLists.tsx
+│   ├── Settings.tsx
+│   └── NotFound.tsx
+├── types/
+│   └── crm.ts
+├── utils/
+│   └── scoring.ts
+└── test/
+    ├── setup.ts
+    └── example.test.ts
 ```
 
-**Règle :** Aucun import ne doit être modifié — la correspondance dossier/alias est déjà correcte dans les fichiers sources. Seuls les fichiers sont déplacés.
+**Règles :**
+- `vite.config.ts` : alias `@` → `./src` (déjà correct, inchangé)
+- `components.json` : mettre à jour `tailwind.css` → `src/index.css`
+- Tous les imports cassés sont corrigés après le renommage
 
-**Vérification :** `npm run build` passe sans erreur après le déplacement.
+### 1.2 Système de design Dark-first
+
+**Palette HSL (variables CSS dans `index.css`) :**
+
+| Rôle | Couleur | Usage |
+|---|---|---|
+| `--background` | slate-950 `#0a0f1e` | Fond global |
+| `--card` | slate-900 `#0f172a` | Cards, panels |
+| `--border` | slate-800 `#1e293b` | Séparateurs |
+| `--foreground` | slate-100 | Titres, valeurs |
+| `--muted-foreground` | slate-400 | Labels, sous-titres |
+| `--primary` | indigo-500 `#6366f1` | CTA, sélection active |
+| `--primary/10` | indigo-400/10 | Halos, hover states |
+| `--warm` | amber-400 | Contacts chauds |
+| `--success` | emerald-400 | Scores élevés (≥ 80) |
+| `--danger` | rose-500 | Scores faibles (< 40) |
+
+**Composants améliorés :**
+
+- **Sidebar** : fond `slate-950`, item actif avec bordure gauche indigo + glow subtil (`shadow-[0_0_12px_rgba(99,102,241,0.15)]`)
+- **Cards** : `slate-900` + border `slate-800`, hover → `border-indigo-500/30` + légère élévation
+- **Company Header (Dashboard)** : gradient `indigo-900 → slate-900`, logo glassmorphism (`bg-white/5 backdrop-blur`)
+- **Stats Row** : icônes colorées sur `slate-800`, valeurs clés en `text-indigo-400`
+- **ContactCard** : anneau SVG pour le score (vert/orange/rouge), badge département en pill coloré
+- **Micro-animations** : `transition-all duration-200` partout, `animate-pulse` sur indicateurs chauds, `animate-fade-in` sur les listes
+
+### 1.3 Architecture React
+
+- **React Query** : déjà présent, configuré avec `staleTime: 5min`, `retry: 1`, `refetchOnWindowFocus: false`
+- **CRMContext** : conservé pour l'état UI (company sélectionnée, contact sélectionné, filtres, weights)
+- **Optimisation re-renders** : `useMemo` sur les listes filtrées, `useCallback` sur les handlers — vérification et complétion
 
 ---
 
-### 1.2 Design UI — Glassmorphism subtil
+## Phase 2 — Persistance des données
 
-**Direction :** Fond clair (blanc/gris très clair), cartes semi-transparentes avec blur, dégradés discrets, ombres douces. Référence visuelle : Stripe Dashboard / Linear.
+### 2.1 Architecture monorepo
 
-**Règles Tailwind à appliquer systématiquement :**
-
-| Élément | Classes |
-|---|---|
-| Cartes principales | `bg-white/70 backdrop-blur-sm border border-white/40 shadow-sm` |
-| Header company | Dégradé `from-indigo-600 via-violet-600 to-purple-700` |
-| Stat cards | `bg-white/60 backdrop-blur-sm` avec icône colorée |
-| Sidebar | `bg-white/80 backdrop-blur border-r border-white/30` |
-| Score bars | Animation CSS `width` au mount |
-| ContactCards | `hover:-translate-y-0.5 hover:shadow-md transition-all duration-200` |
-| Badges département | Couleur spécifique par département (inchangé) |
-| Boutons primaires | `bg-gradient-to-r from-indigo-600 to-violet-600` |
-
-**Micro-animations :**
-- `animate-fade-in` sur les listes de contacts (déjà présent, à étendre)
-- Hover lift (`-translate-y-0.5`) sur toutes les cartes cliquables
-- Score bar animée avec `transition-[width] duration-700 ease-out`
-- Sidebar collapse avec `transition-all`
-
-**Pages prioritaires :** Dashboard, Prospecting. Les autres pages reçoivent les composants mis à jour.
-
----
-
-### 1.3 Optimisation React Query
-
-React Query est installé mais inactif. En Phase 1, on configure correctement le `QueryClient` sans activer les hooks (les données restent dans `mockData.ts` jusqu'à Phase 2) :
-
-```ts
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 5 * 60 * 1000,  // 5 minutes
-      retry: 1,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
+```
+/
+├── src/                    ← frontend Vite
+├── server/
+│   ├── index.ts            ← Express app (port 3001)
+│   ├── routes/
+│   │   ├── companies.ts
+│   │   ├── contacts.ts
+│   │   ├── connections.ts
+│   │   ├── triggers.ts
+│   │   └── outreach.ts
+│   └── tsconfig.json
+├── prisma/
+│   └── schema.prisma       ← à la racine pour que `prisma` CLI le trouve
+├── shared/
+│   └── types/
+│       └── crm.ts          ← source unique des types (front + back)
+├── scripts/
+│   └── seed.ts
+├── docker-compose.yml
+├── .env
+└── package.json
 ```
 
----
-
-## Phase 2 — Persistance : tRPC + Prisma + PostgreSQL
-
-### 2.1 Docker
-
-`docker-compose.yml` à la racine du projet :
+### 2.2 Docker Compose
 
 ```yaml
 services:
-  postgres:
+  db:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: crm
@@ -127,73 +152,98 @@ volumes:
   postgres_data:
 ```
 
-`.env` à la racine :
+### 2.3 Variables d'environnement (`.env`)
+
 ```
 DATABASE_URL="postgresql://crm:crm_secret@localhost:5432/crm_db"
+PORT=3001
 ```
 
-`.env` est ajouté au `.gitignore`.
+`.env` ajouté au `.gitignore`.
 
----
+### 2.4 Schéma Prisma
 
-### 2.2 Schéma Prisma
+```prisma
+generator client {
+  provider = "prisma-client-js"
+}
 
-Fichier : `prisma/schema.prisma`
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 
-Entités et relations (fidèles aux types TypeScript `src/types/crm.ts`) :
+model Company {
+  id               String         @id
+  name             String
+  sector           String
+  headcount        Int
+  revenueBand      String
+  logoPlaceholder  String
+  departments      String[]
+  contacts         Contact[]
+  triggers         TriggerEvent[]
+}
 
-**Enums PostgreSQL :**
-- `Department` : HR, Legal, RSE, C_Suite, Management, Other
-- `SeniorityLevel` : C_Suite, VP, Director, Manager, Staff
-- `OutreachChannel` : LinkedIn, Email, Phone
-- `Relevance` : High, Medium, Low
-- `ConnectionType` : reports_to, works_with, committee
-- `TriggerEventType` : hire, initiative, press, legal, report
+model Contact {
+  id             String   @id
+  firstName      String
+  lastName       String
+  jobTitle       String
+  department     String
+  email          String   @unique
+  linkedinUrl    String
+  seniorityLevel String
+  relevance      String
+  score          Int
+  isWarm         Boolean
+  warmConnection String?
+  photoUrl       String?
+  company        Company  @relation(fields: [companyId], references: [id])
+  companyId      String
+}
 
-**Models :**
-- `Company` — id (String), name, sector, headcount, revenueBand, logoPlaceholder, departments (Department[])
-- `Contact` — id (String), firstName, lastName, jobTitle, department, email, linkedinUrl, seniorityLevel, relevance, score (Float), isWarm (Boolean), warmConnection?, photoUrl?, companyId (FK → Company)
-- `TriggerEvent` — id, companyId (FK → Company), date, title, description, type
-- `Connection` — id auto-incrémenté, sourceId (FK → Contact), targetId (FK → Contact), type
-- `OutreachSuggestion` — id auto-incrémenté, contactId (FK → Contact), channel, subject, message, priority (Int)
+model TriggerEvent {
+  id          String   @id
+  date        DateTime
+  title       String
+  description String
+  type        String
+  company     Company  @relation(fields: [companyId], references: [id])
+  companyId   String
+}
 
-Contrainte d'unicité : `@@unique([sourceId, targetId])` sur Connection.
+model Connection {
+  id       String @id @default(cuid())
+  sourceId String
+  targetId String
+  type     String
 
----
+  @@unique([sourceId, targetId])
+}
 
-### 2.3 Architecture tRPC
-
-**Serveur :** Express sur port `3001` avec `@trpc/server/adapters/express`.
-
-```
-server/
-  index.ts          ← Express app + tRPC middleware + CORS
-  trpc.ts           ← initTRPC, router, procedure de base
-  db.ts             ← singleton PrismaClient
-  routers/
-    companies.ts    ← list, getById
-    contacts.ts     ← list (filterable par companyId, dept), create, upsert
-    triggerEvents.ts ← listByCompany
-    connections.ts  ← listByCompany
-    outreach.ts     ← listByCompany
-  _app.ts           ← merge all routers → appRouter
-```
-
-**Proxy Vite (dev)** dans `vite.config.ts` :
-```ts
-server: {
-  proxy: {
-    '/trpc': 'http://localhost:3001',
-  }
+model OutreachSuggestion {
+  id        String @id @default(cuid())
+  contactId String
+  channel   String
+  subject   String
+  message   String
+  priority  Int
 }
 ```
 
-**Client tRPC (frontend)** : `src/lib/trpc.ts`
-```ts
-export const trpc = createTRPCReact<AppRouter>();
-```
+### 2.5 API REST Express
 
-`App.tsx` enveloppé dans `<trpc.Provider>` + `<QueryClientProvider>`.
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/api/companies` | Liste toutes les entreprises |
+| GET | `/api/companies/:id/contacts` | Contacts d'une entreprise |
+| GET | `/api/companies/:id/triggers` | Événements déclencheurs |
+| GET | `/api/companies/:id/connections` | Graphe de connexions |
+| GET | `/api/companies/:id/outreach` | Suggestions de prospection |
+| POST | `/api/contacts` | Ajouter un contact |
+
+**Proxy Vite (dev)** dans `vite.config.ts` : `/api/*` → `http://localhost:3001` → pas de CORS
 
 **Scripts `package.json` à ajouter :**
 ```json
@@ -201,94 +251,88 @@ export const trpc = createTRPCReact<AppRouter>();
 "dev:all": "concurrently \"npm run dev\" \"npm run dev:server\""
 ```
 
-**Migration des pages :** Les appels directs à `mockData.ts` sont remplacés par des hooks tRPC :
-- `getContactsByCompany(id)` → `trpc.contacts.list.useQuery({ companyId: id })`
-- `getTriggerEventsByCompany(id)` → `trpc.triggerEvents.listByCompany.useQuery({ companyId: id })`
-- etc.
-
-Le fichier `mockData.ts` est supprimé après migration complète.
+**Migration React Query :** remplacement des imports `mockData` par des hooks `useQuery` appelant l'API REST. `CRMContext` ne contient plus de données, seulement l'état UI.
 
 ---
 
-## Phase 3 — Ingestion CSV avec Zod + Seeding
+## Phase 3 — Ingestion CSV
 
-### 3.1 Structure du script
+### 3.1 Script `scripts/seed.ts`
 
-```
-scripts/
-  seed.ts                   ← entry point, orchestration
-  parsers/
-    contacts.parser.ts      ← lecture + parse CSV contacts
-    companies.parser.ts     ← lecture + parse CSV companies
-  schemas/
-    contact.schema.ts       ← Zod schema Contact
-    company.schema.ts       ← Zod schema Company
-  types.ts                  ← types partagés du script
-```
+**Invocation :** `npx tsx scripts/seed.ts --companies=data/companies.csv --contacts=data/contacts.csv`
 
-**Dépendances à ajouter :** `csv-parse`, `tsx` (dev)
-
----
+**Pipeline :**
+1. Parse CSV (`csv-parse` en mode sync)
+2. Validation ligne par ligne (Zod)
+3. Log des erreurs avec numéro de ligne + message
+4. Upsert par batch de 100 (Prisma `upsert` sur `email` pour contacts, `id` pour companies)
+5. Résumé final : `X insérés, Y mis à jour, Z erreurs`
 
 ### 3.2 Schémas Zod
 
-Les schémas Zod dans `scripts/schemas/` reprennent les types `crm.ts` avec transformations :
-
-- `email` → `z.string().email()`
-- `score` → `z.coerce.number().min(0).max(100)`
-- `department` → `z.enum(['HR', 'Legal', 'RSE', 'C-Suite', 'Management', 'Other'])`
-- `isWarm` → `z.coerce.boolean()` (gère `"true"/"false"/"1"/"0"`)
-- Champs optionnels (`photoUrl`, `warmConnection`) → `.optional().nullable()`
-
-Chaque ligne CSV est validée individuellement. Les lignes invalides sont collectées dans un tableau d'erreurs et rapportées sans interrompre le traitement.
-
----
-
-### 3.3 Logique d'upsert et rapport final
-
-**Stratégie :** Upsert par `id` (clé naturelle des CSV). Traitement par batches de 100 lignes via `Promise.all`.
-
 ```ts
-await prisma.contact.upsert({
-  where: { id: row.id },
-  create: row,
-  update: row,
-});
+const ContactRowSchema = z.object({
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  jobTitle: z.string().min(1),
+  department: z.enum(['HR', 'Legal', 'RSE', 'C-Suite', 'Management', 'Other']),
+  email: z.string().email(),
+  linkedinUrl: z.string().url().optional().or(z.literal('')),
+  seniorityLevel: z.enum(['C-Suite', 'VP', 'Director', 'Manager', 'Staff']),
+  relevance: z.enum(['High', 'Medium', 'Low']),
+  score: z.coerce.number().int().min(0).max(100),
+  isWarm: z.coerce.boolean(),
+  companyId: z.string().min(1),
+  warmConnection: z.string().optional(),
+  photoUrl: z.string().url().optional().or(z.literal('')),
+})
+
+const CompanyRowSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  sector: z.string().min(1),
+  headcount: z.coerce.number().int().positive(),
+  revenueBand: z.string().min(1),
+  logoPlaceholder: z.string().min(1),
+})
 ```
 
-**Rapport de fin d'exécution :**
-```
-✓ Companies : 5 insérées, 0 mises à jour
-✓ Contacts  : 142 insérés, 8 mis à jour, 3 ignorés (erreurs)
-✗ Erreurs   :
-  - Ligne 12 (contacts.csv) : email invalide "not-an-email"
-  - Ligne 47 (contacts.csv) : score hors limites "150"
-```
+### 3.3 Comportement
 
-**Commande d'exécution :**
-```bash
-npx tsx scripts/seed.ts --companies=data/companies.csv --contacts=data/contacts.csv
+- Lignes invalides → loguées (ligne + champ + raison), skippées (le script continue)
+- Doublons sur `email` (contacts) ou `id` (companies) → `upsert`
+- Transactions par batch de 100 lignes
+- `mockData.ts` converti en CSV de référence fourni dans `scripts/data/` pour le seeding initial
+
+### 3.4 Dépendances ajoutées
+
+```json
+"dependencies": { "csv-parse": "^5.x", "express": "^4.x", "@prisma/client": "^5.x" },
+"devDependencies": { "tsx": "^4.x", "prisma": "^5.x", "concurrently": "^9.x", "@types/express": "^4.x" }
 ```
 
 ---
 
 ## Ordre d'implémentation
 
-1. **Phase 1.1** — Déplacer les fichiers, vérifier que `npm run build` passe
-2. **Phase 1.2** — UI glassmorphism (Dashboard, Prospecting en priorité)
-3. **Phase 1.3** — Configurer QueryClient defaults
-4. **Phase 2.1** — docker-compose + .env + Prisma init + schema + migrate
-5. **Phase 2.2** — Serveur tRPC (Express) avec tous les routers
-6. **Phase 2.3** — Client tRPC frontend, migration des pages, suppression de mockData
-7. **Phase 3** — Scripts CSV (schemas Zod, parsers, seed)
+1. **Phase 1.1** — Déplacer les fichiers, corriger les imports, créer `Database.tsx`, vérifier `npm run build`
+2. **Phase 1.2** — Design dark-first (Dashboard, Prospecting en priorité)
+3. **Phase 1.3** — Configurer QueryClient defaults, vérifier useMemo/useCallback
+4. **Phase 2.1** — `docker-compose.yml` + `.env` + Prisma init + schéma + `prisma migrate dev`
+5. **Phase 2.2** — Serveur Express avec toutes les routes REST
+6. **Phase 2.3** — Migration des pages vers React Query + fetch API, suppression de `mockData.ts`
+7. **Phase 3** — Script CSV : schémas Zod, parsing, upsert, rapport
 
 ---
 
-## Contraintes et décisions
+## Décisions clés
 
-- Le serveur tRPC tourne sur un processus Node séparé (pas de SSR/Next.js)
-- Prisma est utilisé côté serveur uniquement (jamais importé dans le code React)
-- Les types du router tRPC sont partagés via `import type` — pas de duplication
-- `.env` n'est jamais commité
-- `mockData.ts` est supprimé définitivement à la fin de Phase 2 (pas de coexistence longue durée)
-- Le script seed utilise les IDs des CSV comme clés naturelles pour les upserts
+| Décision | Choix | Raison |
+|---|---|---|
+| Backend | Express + Prisma | Simple, bien documenté, génère depuis les types TS |
+| Design | Dark-first slate-950 + indigo | Premium SaaS B2B, réduit fatigue écran |
+| CSV | CLI uniquement (`tsx scripts/seed.ts`) | Seeding initial, pas un flux métier récurrent |
+| Monorepo | `/server` + `/src` dans un repo | Partage des types, proxy Vite, pas de CORS |
+| Types | `/shared/types/crm.ts` | Source unique de vérité pour front et back |
+| Prisma | Côté serveur uniquement | Jamais importé dans le code React |
+| mockData.ts | Supprimé en fin de Phase 2 | Pas de coexistence longue durée |
