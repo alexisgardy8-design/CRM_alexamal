@@ -1,0 +1,15 @@
+id,firstName,lastName,jobTitle,department,email,linkedinUrl,seniorityLevel,relevance,score,isWarm,warmConnection,photoUrl,companyId
+c1,Marie,Dupont,Directrice des Ressources Humaines,HR,m.dupont@axa.fr,https://linkedin.com/in/marie-dupont,VP,High,92,true,Jean-Marc Lefèvre (Responsage),,axa
+c2,Philippe,Martin,DRH Groupe Adjoint,HR,p.martin@axa.fr,https://linkedin.com/in/philippe-martin,Director,High,87,false,,,axa
+c3,Sophie,Bernard,Responsable QVT & Prévention RPS,HR,s.bernard@axa.fr,https://linkedin.com/in/sophie-bernard,Manager,High,88,true,Claire Moreau (Responsage),,axa
+c4,Antoine,Leroy,Directeur Juridique Social,Legal,a.leroy@axa.fr,https://linkedin.com/in/antoine-leroy,Director,High,79,false,,,axa
+c5,Camille,Moreau,Juriste Droit du Travail,Legal,c.moreau@axa.fr,https://linkedin.com/in/camille-moreau,Staff,Medium,52,false,,,axa
+c6,Thomas,Petit,Directeur RSE & Développement Durable,RSE,t.petit@axa.fr,https://linkedin.com/in/thomas-petit,Director,High,83,false,,,axa
+c7,Isabelle,Garcia,Responsable Engagements Sociétaux,RSE,i.garcia@axa.fr,https://linkedin.com/in/isabelle-garcia,Manager,Medium,65,false,,,axa
+c8,Laurent,Roux,CEO France,C-Suite,l.roux@axa.fr,https://linkedin.com/in/laurent-roux,C-Suite,Medium,71,false,,,axa
+c9,Nathalie,Fournier,CHRO Groupe,C-Suite,n.fournier@axa.fr,https://linkedin.com/in/nathalie-fournier,C-Suite,High,95,true,Pierre Duval (Responsage CEO),,axa
+c10,François,Girard,Directeur des Relations Sociales,HR,f.girard@axa.fr,https://linkedin.com/in/francois-girard,Director,High,81,false,,,axa
+c11,Emilie,Blanc,Responsable Formation & Développement,HR,e.blanc@axa.fr,https://linkedin.com/in/emilie-blanc,Manager,Medium,58,false,,,axa
+c12,Marc,Dubois,Directeur Opérations France,Management,m.dubois@axa.fr,https://linkedin.com/in/marc-dubois,VP,Low,38,false,,,axa
+c13,Claire,Lambert,VP Compliance & Ethics,Legal,c.lambert@axa.fr,https://linkedin.com/in/claire-lambert,VP,Medium,68,false,,,axa
+c14,David,Simon,Médecin du Travail Coordinateur,HR,d.simon@axa.fr,https://linkedin.com/in/david-simon,Manager,Medium,61,false,,,axa
