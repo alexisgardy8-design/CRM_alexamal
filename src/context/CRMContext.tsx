@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState, ReactNode, useCallback } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { Company, Contact, Department } from '@/types/crm';
-import { companies, contacts as initialContacts } from '@/data/mockData';
 
 export interface ScoringWeights {
   titleRelevance: number;
@@ -20,6 +19,16 @@ export const DEFAULT_WEIGHTS: ScoringWeights = {
   triggerEvent: 15,
 };
 
+const EMPTY_COMPANY: Company = {
+  id: '',
+  name: '',
+  sector: '',
+  headcount: 0,
+  revenueBand: '',
+  logoPlaceholder: '...',
+  departments: [],
+};
+
 interface CRMContextType {
   selectedCompany: Company;
   setSelectedCompany: (company: Company) => void;
@@ -29,8 +38,6 @@ interface CRMContextType {
   setDepartmentFilter: (dept: Department | 'All') => void;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
-  allContacts: Contact[];
-  addContact: (contact: Contact) => void;
   scoringWeights: ScoringWeights;
   setScoringWeights: (weights: ScoringWeights) => void;
 }
@@ -38,16 +45,11 @@ interface CRMContextType {
 const CRMContext = createContext<CRMContextType | undefined>(undefined);
 
 export function CRMProvider({ children }: { children: ReactNode }) {
-  const [selectedCompany, setSelectedCompany] = useState<Company>(companies[0]);
+  const [selectedCompany, setSelectedCompany] = useState<Company>(EMPTY_COMPANY);
   const [selectedContact, setSelectedContact] = useState<Contact | null>(null);
   const [departmentFilter, setDepartmentFilter] = useState<Department | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [allContacts, setAllContacts] = useState<Contact[]>(initialContacts);
   const [scoringWeights, setScoringWeights] = useState<ScoringWeights>(DEFAULT_WEIGHTS);
-
-  const addContact = useCallback((contact: Contact) => {
-    setAllContacts(prev => [...prev, contact]);
-  }, []);
 
   return (
     <CRMContext.Provider value={{
@@ -55,7 +57,6 @@ export function CRMProvider({ children }: { children: ReactNode }) {
       selectedContact, setSelectedContact,
       departmentFilter, setDepartmentFilter,
       searchQuery, setSearchQuery,
-      allContacts, addContact,
       scoringWeights, setScoringWeights,
     }}>
       {children}

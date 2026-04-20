@@ -1,19 +1,28 @@
 import { useState, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useCRM } from '@/context/CRMContext';
+import { api } from '@/lib/api';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Search, ArrowUpDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Contact } from '@/types/crm';
 
 type SortKey = 'score' | 'lastName' | 'department' | 'seniorityLevel';
 
 export default function Database() {
-  const { allContacts } = useCRM();
+  const { selectedCompany } = useCRM();
   const [search, setSearch] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('score');
   const [sortAsc, setSortAsc] = useState(false);
+
+  const { data: allContacts = [], isLoading } = useQuery({
+    queryKey: ['contacts', selectedCompany.id],
+    queryFn: () => api.contacts.listByCompany(selectedCompany.id),
+    enabled: !!selectedCompany.id,
+  });
 
   const contacts = useMemo(() => {
     let list = [...allContacts];
@@ -27,9 +36,7 @@ export default function Database() {
       const av = a[sortKey as keyof Contact];
       const bv = b[sortKey as keyof Contact];
       if (typeof av === 'number' && typeof bv === 'number') return sortAsc ? av - bv : bv - av;
-      return sortAsc
-        ? String(av).localeCompare(String(bv))
-        : String(bv).localeCompare(String(av));
+      return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
     });
     return list;
   }, [allContacts, search, sortKey, sortAsc]);
@@ -60,59 +67,65 @@ export default function Database() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-border/50 overflow-hidden">
-        <Table>
-          <TableHeader>
-            <TableRow className="border-border/50 bg-card/50 hover:bg-card/50">
-              <TableHead>
-                <Button variant="ghost" size="sm" onClick={() => toggleSort('lastName')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                  Nom <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                </Button>
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Titre</TableHead>
-              <TableHead>
-                <Button variant="ghost" size="sm" onClick={() => toggleSort('department')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                  Département <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                </Button>
-              </TableHead>
-              <TableHead>
-                <Button variant="ghost" size="sm" onClick={() => toggleSort('seniorityLevel')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                  Niveau <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                </Button>
-              </TableHead>
-              <TableHead>
-                <Button variant="ghost" size="sm" onClick={() => toggleSort('score')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                  Score <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                </Button>
-              </TableHead>
-              <TableHead className="text-xs font-semibold text-muted-foreground">Pertinence</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {contacts.map(c => (
-              <TableRow key={c.id} className="border-border/30 hover:bg-accent/20 transition-colors">
-                <TableCell className="font-medium text-foreground text-sm py-3">
-                  {c.firstName} {c.lastName}
-                </TableCell>
-                <TableCell className="text-xs text-muted-foreground max-w-48 truncate">{c.jobTitle}</TableCell>
-                <TableCell>
-                  <Badge variant="outline" className="text-xs border-border/50 text-muted-foreground">{c.department}</Badge>
-                </TableCell>
-                <TableCell className="text-xs text-muted-foreground">{c.seniorityLevel}</TableCell>
-                <TableCell className={`text-sm font-bold ${scoreColor(c.score)}`}>{c.score}</TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={`text-xs ${c.relevance === 'High' ? 'border-emerald-500/40 text-emerald-400' : c.relevance === 'Medium' ? 'border-amber-500/40 text-amber-400' : 'border-rose-500/40 text-rose-400'}`}>
-                    {c.relevance}
-                  </Badge>
-                </TableCell>
+      {isLoading ? (
+        <div className="space-y-2">
+          {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border/50 overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border/50 bg-card/50 hover:bg-card/50">
+                <TableHead>
+                  <Button variant="ghost" size="sm" onClick={() => toggleSort('lastName')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                    Nom <ArrowUpDown className="ml-1 h-3 w-3 inline" />
+                  </Button>
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground">Titre</TableHead>
+                <TableHead>
+                  <Button variant="ghost" size="sm" onClick={() => toggleSort('department')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                    Département <ArrowUpDown className="ml-1 h-3 w-3 inline" />
+                  </Button>
+                </TableHead>
+                <TableHead>
+                  <Button variant="ghost" size="sm" onClick={() => toggleSort('seniorityLevel')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                    Niveau <ArrowUpDown className="ml-1 h-3 w-3 inline" />
+                  </Button>
+                </TableHead>
+                <TableHead>
+                  <Button variant="ghost" size="sm" onClick={() => toggleSort('score')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
+                    Score <ArrowUpDown className="ml-1 h-3 w-3 inline" />
+                  </Button>
+                </TableHead>
+                <TableHead className="text-xs font-semibold text-muted-foreground">Pertinence</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-        {contacts.length === 0 && (
-          <div className="py-16 text-center text-sm text-muted-foreground">Aucun contact trouvé.</div>
-        )}
-      </div>
+            </TableHeader>
+            <TableBody>
+              {contacts.map(c => (
+                <TableRow key={c.id} className="border-border/30 hover:bg-accent/20 transition-colors">
+                  <TableCell className="font-medium text-foreground text-sm py-3">
+                    {c.firstName} {c.lastName}
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground max-w-48 truncate">{c.jobTitle}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className="text-xs border-border/50 text-muted-foreground">{c.department}</Badge>
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">{c.seniorityLevel}</TableCell>
+                  <TableCell className={`text-sm font-bold ${scoreColor(c.score)}`}>{c.score}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline" className={`text-xs ${c.relevance === 'High' ? 'border-emerald-500/40 text-emerald-400' : c.relevance === 'Medium' ? 'border-amber-500/40 text-amber-400' : 'border-rose-500/40 text-rose-400'}`}>
+                      {c.relevance}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+          {contacts.length === 0 && (
+            <div className="py-16 text-center text-sm text-muted-foreground">Aucun contact trouvé.</div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

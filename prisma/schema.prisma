@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Company {
+  id              String         @id
+  name            String
+  sector          String
+  headcount       Int
+  revenueBand     String
+  logoPlaceholder String
+  departments     String[]
+  contacts        Contact[]
+  triggers        TriggerEvent[]
+}
+
+model Contact {
+  id             String  @id
+  firstName      String
+  lastName       String
+  jobTitle       String
+  department     String
+  email          String  @unique
+  linkedinUrl    String
+  seniorityLevel String
+  relevance      String
+  score          Int
+  isWarm         Boolean
+  warmConnection String?
+  photoUrl       String?
+  companyId      String
+  company        Company @relation(fields: [companyId], references: [id])
+}
+
+model TriggerEvent {
+  id          String   @id
+  date        DateTime
+  title       String
+  description String
+  type        String
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id])
+}
+
+model Connection {
+  id       String @id @default(cuid())
+  sourceId String
+  targetId String
+  type     String
+
+  @@unique([sourceId, targetId])
+}
+
+model OutreachSuggestion {
+  id        String @id @default(cuid())
+  contactId String
+  channel   String
+  subject   String
+  message   String
+  priority  Int
+}
