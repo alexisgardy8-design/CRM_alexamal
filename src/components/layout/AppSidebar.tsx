@@ -1,18 +1,19 @@
-import { LayoutDashboard, Search, Share2, BookmarkCheck, Settings, Database } from 'lucide-react';
+import { LayoutDashboard, Search, Share2, SendHorizonal, Settings } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const navItems = [
-  { title: 'Dashboard',       url: '/',            icon: LayoutDashboard },
-  { title: 'Prospection',     url: '/prospecting', icon: Search },
-  { title: 'Base de données', url: '/database',    icon: Database },
-  { title: 'Réseau',          url: '/network',     icon: Share2 },
-  { title: 'Listes sauvées',  url: '/saved',       icon: BookmarkCheck },
-  { title: 'Paramètres',      url: '/settings',    icon: Settings },
+  { title: 'Dashboard',   url: '/',            icon: LayoutDashboard },
+  { title: 'Prospection', url: '/prospecting', icon: Search },
+  { title: 'Réseau',      url: '/network',     icon: Share2 },
+  { title: 'Outreach',    url: '/outreach',    icon: SendHorizonal },
+  { title: 'Paramètres',  url: '/settings',    icon: Settings },
 ];
 
 export function AppSidebar() {
   const location = useLocation();
+  const currentUser = useCurrentUser();
 
   return (
     <>
@@ -74,8 +75,20 @@ export function AppSidebar() {
 
         {/* Footer */}
         <div className="px-4 py-4" style={{ borderTop: '1px solid var(--brd)' }}>
-          <p className="text-[11px] font-mono" style={{ color: 'var(--tx3)' }}>Licence Enterprise</p>
-          <p className="text-[11px] font-mono font-medium" style={{ color: 'oklch(0.72 0.18 220)' }}>v2.1.0</p>
+          <div className="flex items-center gap-2.5">
+            <div
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0"
+              style={{ background: 'color-mix(in oklch, var(--brand) 20%, transparent)', color: 'var(--brand)' }}
+            >
+              {currentUser.initials}
+            </div>
+            <div className="min-w-0">
+              <p className="text-[12px] font-medium truncate" style={{ color: 'var(--tx)' }}>
+                {currentUser.firstName} {currentUser.lastName}
+              </p>
+              <p className="text-[10px] font-mono truncate" style={{ color: 'var(--tx3)' }}>{currentUser.company}</p>
+            </div>
+          </div>
         </div>
       </aside>
     </>

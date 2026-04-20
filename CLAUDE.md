@@ -6,9 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 # Dev
-npm run dev          # Frontend Vite on port 8080
-npm run dev:server   # Express API on port 3001 (tsx watch)
-npm run dev:all      # Both concurrently
+npm run dev          # Frontend (Vite :8080) + API (Express :3001) — les deux ensemble
+npm run dev:client   # Frontend seul (Vite :8080)
+npm run dev:server   # Express API seul (tsx watch :3001)
 
 # Build & test
 npm run build        # Production build
@@ -81,6 +81,7 @@ Holds **UI state only**: `selectedCompany`, `selectedContact`, `departmentFilter
 | GET | `/api/companies/:id/connections` | Connections for company contacts |
 | GET | `/api/companies/:id/outreach` | Outreach suggestions sorted by priority |
 | POST | `/api/contacts` | Create a contact |
+| GET | `/api/me` | Current user profile (`UserProfile`) |
 
 ## Key files
 
@@ -96,7 +97,9 @@ Holds **UI state only**: `selectedCompany`, `selectedContact`, `departmentFilter
 | `server/db.ts` | Prisma singleton |
 | `server/datasource.ts` | Adapter pattern — switche entre Prisma et mockLoader |
 | `server/mockLoader.ts` | Lit les CSV mock depuis `scripts/data/` |
+| `server/routes/me.ts` | Expose `UserProfile` depuis datasource |
 | `server/routes/` | Express route handlers |
+| `src/hooks/useCurrentUser.ts` | React Query hook — fetches `/api/me`, fallback si non connecté |
 | `prisma/schema.prisma` | Database schema |
 | `scripts/seed.ts` | CSV → Zod validation → PostgreSQL upsert |
 | `scripts/seed-from-linkedin.ts` | Parse inputs/ LinkedIn → génère contacts + score connexion |

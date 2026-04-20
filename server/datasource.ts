@@ -1,4 +1,5 @@
 import type { Company, Contact, Connection, TriggerEvent, OutreachSuggestion } from '../src/types/crm';
+import type { UserProfile } from './mockLoader';
 import { prisma } from './db';
 import { loadMockData } from './mockLoader';
 
@@ -10,13 +11,14 @@ export interface Datasource {
   getTriggers(companyId: string): Promise<TriggerEvent[]>;
   getConnections(companyId: string): Promise<Connection[]>;
   getOutreach(companyId: string): Promise<OutreachSuggestion[]>;
+  getUser(): Promise<UserProfile>;
 }
 
 const dbDatasource: Datasource = {
   getCompanies:  () => prisma.company.findMany({ orderBy: { name: 'asc' } }) as any,
   getCompany:    (id) => prisma.company.findUnique({ where: { id } }) as any,
   getContacts:   (companyId) => prisma.contact.findMany({ where: { companyId }, orderBy: { score: 'desc' } }) as any,
-  createContact: (data) => prisma.contact.create({ data }) as any,
+  createContact: (data) => prisma.contact.create({ data: data as any }) as any,
   getTriggers:   (companyId) => prisma.triggerEvent.findMany({ where: { companyId }, orderBy: { date: 'desc' } }) as any,
   async getConnections(companyId) {
     const rows = await prisma.contact.findMany({ where: { companyId }, select: { id: true } });
@@ -27,6 +29,9 @@ const dbDatasource: Datasource = {
     const rows = await prisma.contact.findMany({ where: { companyId }, select: { id: true } });
     const ids = rows.map(c => c.id);
     return prisma.outreachSuggestion.findMany({ where: { contactId: { in: ids } }, orderBy: { priority: 'asc' } }) as any;
+  },
+  async getUser() {
+    return { firstName: 'CRM', lastName: 'User', initials: 'CU', company: 'Responsage' };
   },
 };
 
@@ -40,11 +45,15 @@ const mockDatasource: Datasource = {
     return contact;
   },
   getTriggers:    async (companyId) => loadMockData().triggers.filter(t => t.companyId === companyId),
-  getConnections: async (_companyId) => [] as Connection[],
-  getOutreach:    async (companyId) => {
+  getConnections: async (companyId) => {
+    const ids = new Set(loadMockData().contacts.filter(c => c.companyId === companyId).map(c => c.id));
+    return loadMockData().connections.filter(c => ids.has(c.sourceId) && ids.has(c.targetId));
+  },
+  getOutreach: async (companyId) => {
     const ids = loadMockData().contacts.filter(c => c.companyId === companyId).map(c => c.id);
     return loadMockData().outreach.filter(o => ids.includes(o.contactId)).sort((a, b) => a.priority - b.priority);
   },
+  getUser: async () => loadMockData().user,
 };
 
 const USE_MOCK = process.env.USE_MOCK === 'true';

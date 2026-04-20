@@ -7,7 +7,6 @@ import { ContactDetailPanel } from '@/components/crm/ContactDetailPanel';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Search, Download, ArrowUpDown } from 'lucide-react';
 import { Department, Contact } from '@/types/crm';
-import { AddContactDialog } from '@/components/crm/AddContactDialog';
 
 const DEPARTMENTS: (Department | 'All')[] = ['All', 'HR', 'Legal', 'RSE', 'C-Suite', 'Management'];
 
@@ -23,6 +22,14 @@ export default function Prospecting() {
     queryFn: () => api.contacts.listByCompany(selectedCompany.id),
     enabled: !!selectedCompany.id,
   });
+
+  const { data: outreach = [] } = useQuery({
+    queryKey: ['outreach', selectedCompany.id],
+    queryFn: () => api.outreach.listByCompany(selectedCompany.id),
+    enabled: !!selectedCompany.id,
+  });
+
+  const outreachByContact = new Map(outreach.map(o => [o.contactId, o]));
 
   const contacts = useMemo(() => {
     let list = [...allContacts];
@@ -48,16 +55,16 @@ export default function Prospecting() {
   };
 
   return (
-    <div className="flex h-full gap-4">
-      <div className="flex-1 space-y-4 min-w-0">
+    <div className="flex h-full gap-0 overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 p-6 gap-4 overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between shrink-0">
           <div>
             <h2 className="text-[15px] font-semibold" style={{ color: 'var(--tx)', letterSpacing: '-0.3px' }}>
               Prospection — {selectedCompany.name}
             </h2>
             <p className="text-[12px] font-mono mt-0.5" style={{ color: 'var(--tx3)' }}>
-              {contacts.length} contacts identifiés
+              {contacts.length} contacts identifiés · {contacts.filter(c => c.isWarm).length} chauds
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -81,33 +88,25 @@ export default function Prospecting() {
               <Download className="h-3.5 w-3.5" />
               CSV
             </button>
-            <AddContactDialog />
           </div>
         </div>
 
         {/* Search + filters */}
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-3 flex-wrap shrink-0">
           <div className="relative">
-            <Search
-              className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5"
-              style={{ color: 'var(--tx3)' }}
-            />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5" style={{ color: 'var(--tx3)' }} />
             <input
               type="text"
               placeholder="Rechercher un contact..."
               value={search}
               onChange={e => setSearch(e.target.value)}
               className="pl-9 pr-3 h-9 rounded-lg text-[13px] outline-none w-64 transition-all"
-              style={{
-                background: 'var(--bg3)',
-                border: '1px solid var(--brd)',
-                color: 'var(--tx)',
-              }}
+              style={{ background: 'var(--bg3)', border: '1px solid var(--brd)', color: 'var(--tx)' }}
               onFocus={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd-hover)'; }}
               onBlur={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd)'; }}
             />
           </div>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
             {DEPARTMENTS.map(dept => (
               <button
                 key={dept}
@@ -118,9 +117,7 @@ export default function Prospecting() {
                   color: 'var(--brand)',
                   border: '1px solid color-mix(in oklch, var(--brand) 30%, transparent)',
                 } : {
-                  background: 'var(--bg3)',
-                  color: 'var(--tx2)',
-                  border: '1px solid var(--brd)',
+                  background: 'var(--bg3)', color: 'var(--tx2)', border: '1px solid var(--brd)',
                 }}
               >
                 {dept === 'All' ? 'Tous' : dept}
@@ -129,29 +126,38 @@ export default function Prospecting() {
           </div>
         </div>
 
-        {isLoading ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 rounded-[10px]" />)}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {contacts.map((contact, i) => (
-              <div key={contact.id} className="animate-fade-in" style={{ animationDelay: `${i * 30}ms` }}>
-                <ContactCard contact={contact} onClick={() => setSelectedContact(contact)} />
-              </div>
-            ))}
-          </div>
-        )}
-
-        {!isLoading && contacts.length === 0 && (
-          <div className="py-16 text-center">
-            <p className="text-[13px]" style={{ color: 'var(--tx3)' }}>Aucun contact trouvé pour ces critères.</p>
-          </div>
-        )}
+        {/* Cards */}
+        <div className="flex-1 overflow-y-auto pr-1">
+          {isLoading ? (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 rounded-[10px]" />)}
+            </div>
+          ) : contacts.length === 0 ? (
+            <div className="py-16 text-center">
+              <p className="text-[13px]" style={{ color: 'var(--tx3)' }}>Aucun contact pour ces critères.</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              {contacts.map((c, i) => (
+                <div key={c.id} className="animate-fade-in" style={{ animationDelay: `${i * 30}ms` }}>
+                  <ContactCard
+                    contact={c}
+                    onClick={() => setSelectedContact(c)}
+                    outreachSuggestion={outreachByContact.get(c.id) ?? null}
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {selectedContact && (
-        <ContactDetailPanel contact={selectedContact} onClose={() => setSelectedContact(null)} />
+        <ContactDetailPanel
+          contact={selectedContact}
+          onClose={() => setSelectedContact(null)}
+          outreachSuggestion={outreachByContact.get(selectedContact.id) ?? null}
+        />
       )}
     </div>
   );

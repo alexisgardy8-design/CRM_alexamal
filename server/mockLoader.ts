@@ -1,10 +1,18 @@
 import { readFileSync, existsSync } from 'fs';
 import { parse } from 'csv-parse/sync';
-import type { Company, Contact, TriggerEvent, OutreachSuggestion, Department } from '../src/types/crm';
+import type { Company, Contact, Connection, TriggerEvent, OutreachSuggestion, Department } from '../src/types/crm';
 
 interface ColumnMapping { [schemaField: string]: string }
 interface SourceConfig { file: string; skipLines?: number; columns: ColumnMapping }
 interface MappingFile { companies: SourceConfig; contacts: SourceConfig; [key: string]: unknown }
+
+export interface UserProfile {
+  firstName: string;
+  lastName: string;
+  initials: string;
+  company: string;
+  email?: string;
+}
 
 function loadMapping(): MappingFile {
   const path = 'inputs/mapping.json';
@@ -79,6 +87,15 @@ function toContact(row: Record<string, string>): Contact | null {
   };
 }
 
+function toConnection(row: Record<string, string>): Connection | null {
+  if (!row.sourceId || !row.targetId) return null;
+  return {
+    sourceId: row.sourceId,
+    targetId: row.targetId,
+    type: (row.type || 'works_with') as Connection['type'],
+  };
+}
+
 function toTrigger(row: Record<string, string>): TriggerEvent | null {
   if (!row.id || !row.companyId) return null;
   return {
@@ -105,8 +122,10 @@ function toOutreach(row: Record<string, string>): OutreachSuggestion | null {
 export interface MockData {
   companies: Company[];
   contacts: Contact[];
+  connections: Connection[];
   triggers: TriggerEvent[];
   outreach: OutreachSuggestion[];
+  user: UserProfile;
 }
 
 let cached: MockData | null = null;
@@ -116,12 +135,19 @@ export function loadMockData(): MockData {
 
   const mapping = loadMapping();
 
-  const companies = parseCSVWithMapping(mapping.companies).map(toCompany).filter((c): c is Company => c !== null);
-  const contacts  = parseCSVWithMapping(mapping.contacts).map(toContact).filter((c): c is Contact => c !== null);
-  const triggers  = parseCSV('scripts/data/triggers.csv').map(toTrigger).filter((t): t is TriggerEvent => t !== null);
-  const outreach  = parseCSV('scripts/data/outreach.csv').map(toOutreach).filter((o): o is OutreachSuggestion => o !== null);
+  const companies    = parseCSVWithMapping(mapping.companies).map(toCompany).filter((c): c is Company => c !== null);
+  const contacts     = parseCSVWithMapping(mapping.contacts).map(toContact).filter((c): c is Contact => c !== null);
+  const connections  = parseCSV('scripts/data/connections.csv').map(toConnection).filter((c): c is Connection => c !== null);
+  const triggers     = parseCSV('scripts/data/triggers.csv').map(toTrigger).filter((t): t is TriggerEvent => t !== null);
+  const outreach     = parseCSV('scripts/data/outreach.csv').map(toOutreach).filter((o): o is OutreachSuggestion => o !== null);
 
-  console.log(`[mockLoader] ${companies.length} companies, ${contacts.length} contacts, ${triggers.length} triggers, ${outreach.length} outreach`);
-  cached = { companies, contacts, triggers, outreach };
+  let user: UserProfile = { firstName: 'CRM', lastName: 'User', initials: 'CU', company: 'Responsage' };
+  try {
+    const cfg = JSON.parse(readFileSync('scripts/data/config.json', 'utf-8'));
+    if (cfg.user) user = cfg.user as UserProfile;
+  } catch { /* config.json optional */ }
+
+  console.log(`[mockLoader] ${companies.length} companies, ${contacts.length} contacts, ${connections.length} connections, ${triggers.length} triggers, ${outreach.length} outreach`);
+  cached = { companies, contacts, connections, triggers, outreach, user };
   return cached;
 }

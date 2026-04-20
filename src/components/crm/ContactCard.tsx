@@ -1,5 +1,7 @@
-import { Contact } from '@/types/crm';
-import { Flame } from 'lucide-react';
+import { useState } from 'react';
+import { Contact, OutreachSuggestion } from '@/types/crm';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { EmailComposeModal } from './EmailComposeModal';
 
 const DEPT_HEX: Record<string, string> = {
   HR: '#4A90D9', Legal: '#9B59B6', RSE: '#2ECC71',
@@ -12,99 +14,106 @@ function hashHue(name: string): number {
   return h % 360;
 }
 
-function Avatar({ name }: { name: string }) {
+function Avatar({ name, size = 36 }: { name: string; size?: number }) {
   const hue = hashHue(name);
   const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return (
     <div
-      className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[11px] font-semibold"
-      style={{
-        background: `oklch(0.6 0.2 ${hue} / 0.2)`,
-        color:      `oklch(0.75 0.2 ${hue})`,
-      }}
+      className="rounded-full flex items-center justify-center shrink-0 font-semibold"
+      style={{ width: size, height: size, background: `oklch(0.6 0.2 ${hue} / 0.2)`, color: `oklch(0.75 0.2 ${hue})`, fontSize: size <= 28 ? 10 : 12 }}
     >
       {initials}
     </div>
   );
 }
 
-function ScoreBar({ score }: { score: number }) {
-  const color = score >= 80 ? 'var(--c-green)' : score >= 50 ? 'var(--c-amber)' : 'var(--c-red)';
-  return (
-    <div className="flex items-center gap-1.5">
-      <div className="w-14 h-1 rounded-full overflow-hidden" style={{ background: 'var(--bg4)' }}>
-        <div className="h-full rounded-full" style={{ width: `${score}%`, background: color }} />
-      </div>
-      <span className="font-mono text-[12px]" style={{ color: 'var(--tx2)' }}>{score}</span>
-    </div>
-  );
+interface Props {
+  contact: Contact;
+  onClick: () => void;
+  outreachSuggestion?: OutreachSuggestion | null;
 }
 
-const tagVariants: Record<string, string> = {
-  green: 'bg-c-green/10 text-c-green',
-  amber: 'bg-c-amber/10 text-c-amber',
-  red:   'bg-c-red/10 text-c-red',
-  blue:  'bg-brand/10 text-brand',
-  gray:  'bg-bg4 text-tx3',
-};
-
-function relevanceTag(rel: string) {
-  if (rel === 'High')   return tagVariants.green;
-  if (rel === 'Medium') return tagVariants.amber;
-  return tagVariants.gray;
-}
-
-interface Props { contact: Contact; onClick: () => void; }
-
-export function ContactCard({ contact, onClick }: Props) {
+export function ContactCard({ contact, onClick, outreachSuggestion }: Props) {
+  const currentUser = useCurrentUser();
+  const [showCompose, setShowCompose] = useState(false);
   const deptColor = DEPT_HEX[contact.department] ?? '#95A5A6';
+  const scoreColor = contact.score >= 80 ? 'var(--c-green)' : contact.score >= 50 ? 'var(--c-amber)' : 'var(--c-red)';
   const fullName = `${contact.firstName} ${contact.lastName}`;
 
   return (
-    <button
-      onClick={onClick}
-      className="w-full text-left p-4 rounded-[10px] transition-all group"
-      style={{
-        background: 'var(--bg2)',
-        border: '1px solid var(--brd)',
-      }}
-      onMouseEnter={e => {
-        (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd-hover)';
-      }}
-      onMouseLeave={e => {
-        (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd)';
-      }}
-    >
-      <div className="flex items-start gap-3">
-        <Avatar name={fullName} />
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-[13px] font-medium truncate" style={{ color: 'var(--tx)' }}>
-              {fullName}
-            </span>
-            {contact.isWarm && <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--c-amber)' }} />}
+    <>
+      <div
+        className="rounded-[10px] p-4 cursor-pointer transition-all"
+        style={{ background: 'var(--bg2)', border: '1px solid var(--brd)' }}
+        onClick={onClick}
+        onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd-hover)'; }}
+        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd)'; }}
+      >
+        <div className="flex items-start gap-3">
+          <Avatar name={fullName} />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[13px] font-semibold" style={{ color: 'var(--tx)' }}>{fullName}</span>
+              {contact.isWarm && (
+                <span
+                  className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded"
+                  style={{ background: 'color-mix(in oklch, var(--c-amber) 15%, transparent)', color: 'var(--c-amber)' }}
+                >
+                  🔥 CHAUD
+                </span>
+              )}
+            </div>
+            <p className="text-[12px] mt-0.5 truncate" style={{ color: 'var(--tx2)' }}>{contact.jobTitle}</p>
+            {contact.isWarm && contact.warmConnection && (
+              <p className="text-[11px] font-mono mt-1 truncate" style={{ color: 'var(--c-amber)', opacity: 0.8 }}>
+                via {contact.warmConnection}
+              </p>
+            )}
           </div>
-          <p className="text-[12px] truncate mb-2" style={{ color: 'var(--tx2)' }}>{contact.jobTitle}</p>
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-col items-end gap-2 shrink-0">
+            <span className="text-[16px] font-bold font-mono" style={{ color: scoreColor }}>{contact.score}</span>
             <span
-              className="px-2 py-0.5 rounded text-[11px] font-medium font-mono"
-              style={{ backgroundColor: `${deptColor}20`, color: deptColor }}
+              className="px-2 py-0.5 rounded text-[11px] font-mono font-medium"
+              style={{ background: `${deptColor}20`, color: deptColor }}
             >
               {contact.department}
             </span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between mt-3 pt-3" style={{ borderTop: '1px solid var(--brd)' }}>
+          <div className="flex items-center gap-2">
             <span className="text-[11px] font-mono" style={{ color: 'var(--tx3)' }}>{contact.seniorityLevel}</span>
-            <span className={`px-2 py-0.5 rounded text-[11px] font-medium font-mono ${relevanceTag(contact.relevance)}`}>
+            <span style={{ color: 'var(--tx3)', fontSize: 11 }}>·</span>
+            <span
+              className="text-[11px] font-mono"
+              style={contact.relevance === 'High' ? { color: 'var(--c-green)' } : contact.relevance === 'Medium' ? { color: 'var(--c-amber)' } : { color: 'var(--tx3)' }}
+            >
               {contact.relevance}
             </span>
           </div>
+          <button
+            onClick={e => { e.stopPropagation(); setShowCompose(true); }}
+            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition-all"
+            style={{ background: 'color-mix(in oklch, var(--brand) 10%, transparent)', color: 'var(--brand)', border: '1px solid color-mix(in oklch, var(--brand) 20%, transparent)' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'color-mix(in oklch, var(--brand) 20%, transparent)'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = 'color-mix(in oklch, var(--brand) 10%, transparent)'; }}
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg>
+            Contacter
+          </button>
         </div>
-        <ScoreBar score={contact.score} />
       </div>
-      {contact.isWarm && contact.warmConnection && (
-        <p className="mt-2 text-[11px] font-mono pl-11" style={{ color: 'var(--c-amber)' }}>
-          via {contact.warmConnection}
-        </p>
+
+      {showCompose && (
+        <EmailComposeModal
+          currentUser={currentUser}
+          target={contact}
+          connType="works_with"
+          outreachSuggestion={outreachSuggestion}
+          onClose={() => setShowCompose(false)}
+        />
       )}
-    </button>
+    </>
   );
 }

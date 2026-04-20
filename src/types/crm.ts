@@ -52,3 +52,11 @@ export interface OutreachSuggestion {
   message: string;
   priority: number;
 }
+
+export interface UserProfile {
+  firstName: string;
+  lastName: string;
+  initials: string;
+  company: string;
+  email?: string;
+}

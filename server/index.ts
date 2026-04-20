@@ -5,10 +5,12 @@ import { contactsRouter } from './routes/contacts';
 import { triggersRouter } from './routes/triggers';
 import { connectionsRouter } from './routes/connections';
 import { outreachRouter } from './routes/outreach';
+import { meRouter } from './routes/me';
 
 const app = express();
 app.use(express.json());
 
+app.use('/api/me', meRouter);
 app.use('/api/companies', companiesRouter);
 app.use('/api/companies', contactsRouter);
 app.use('/api/companies', triggersRouter);

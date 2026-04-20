@@ -1,4 +1,4 @@
-import type { Company, Contact, TriggerEvent, Connection, OutreachSuggestion } from '@/types/crm';
+import type { Company, Contact, TriggerEvent, Connection, OutreachSuggestion, UserProfile } from '@/types/crm';
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(`/api${path}`);
@@ -17,6 +17,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 export const api = {
+  me: () => get<UserProfile>('/me'),
   companies: {
     list: () => get<Company[]>('/companies'),
     getById: (id: string) => get<Company>(`/companies/${id}`),

@@ -7,9 +7,8 @@ import { CRMProvider } from "@/context/CRMContext";
 import { AppLayout } from "@/components/layout/AppLayout";
 import Dashboard from "@/pages/Dashboard";
 import Prospecting from "@/pages/Prospecting";
-import Database from "@/pages/Database";
 import NetworkMap from "@/pages/NetworkMap";
-import SavedLists from "@/pages/SavedLists";
+import OutreachPage from "@/pages/Outreach";
 import SettingsPage from "@/pages/Settings";
 import NotFound from "@/pages/NotFound";
 
@@ -34,9 +33,8 @@ const App = () => (
             <Routes>
               <Route path="/" element={<Dashboard />} />
               <Route path="/prospecting" element={<Prospecting />} />
-              <Route path="/database" element={<Database />} />
               <Route path="/network" element={<NetworkMap />} />
-              <Route path="/saved" element={<SavedLists />} />
+              <Route path="/outreach" element={<OutreachPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

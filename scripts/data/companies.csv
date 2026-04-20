@@ -1,6 +1,6 @@
 id,name,sector,headcount,revenueBand,logoPlaceholder,departments
-co-axa,"AXA",Assurance & Services Financiers,145000,> 100 Md€,AXA,HR|Legal|RSE|C-Suite|Management
-co-lvmh,"LVMH",Luxe & Mode,213000,> 80 Md€,LV,HR|Legal|RSE|C-Suite
-co-totalenergies,"TotalEnergies",Énergie & Pétrochimie,101000,> 200 Md€,TE,HR|Legal|RSE|C-Suite|Management
-co-sanofi,"Sanofi",Santé & Pharmacie,91000,40-50 Md€,SFI,HR|Legal|RSE|C-Suite
-co-bnp,"BNP Paribas",Banque & Finance,190000,> 40 Md€,BNP,HR|Legal|RSE|C-Suite|Management
+xelis,Xelis Family Office,Gestion de patrimoine,120,10–50M€,XF,C-Suite|HR|Legal|RSE|Management
+laplace,Laplace Conseil,Conseil financier,85,5–10M€,LC,C-Suite|HR|Legal|RSE|Management
+optia,Optia Conseil,CGP indépendant,45,1–5M€,OC,C-Suite|HR|Management
+cyrus,Cyrus Conseil,Multi-family office,200,50–100M€,CY,C-Suite|HR|Legal|RSE|Management
+uff,UFF,Services financiers,320,100M€+,UF,C-Suite|HR|Legal|RSE|Management
