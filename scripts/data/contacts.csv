@@ -1,15 +1,31 @@
-id,firstName,lastName,jobTitle,department,email,linkedinUrl,seniorityLevel,relevance,score,isWarm,warmConnection,photoUrl,companyId
-c1,Marie,Dupont,Directrice des Ressources Humaines,HR,m.dupont@axa.fr,https://linkedin.com/in/marie-dupont,VP,High,92,true,Jean-Marc Lefèvre (Responsage),,axa
-c2,Philippe,Martin,DRH Groupe Adjoint,HR,p.martin@axa.fr,https://linkedin.com/in/philippe-martin,Director,High,87,false,,,axa
-c3,Sophie,Bernard,Responsable QVT & Prévention RPS,HR,s.bernard@axa.fr,https://linkedin.com/in/sophie-bernard,Manager,High,88,true,Claire Moreau (Responsage),,axa
-c4,Antoine,Leroy,Directeur Juridique Social,Legal,a.leroy@axa.fr,https://linkedin.com/in/antoine-leroy,Director,High,79,false,,,axa
-c5,Camille,Moreau,Juriste Droit du Travail,Legal,c.moreau@axa.fr,https://linkedin.com/in/camille-moreau,Staff,Medium,52,false,,,axa
-c6,Thomas,Petit,Directeur RSE & Développement Durable,RSE,t.petit@axa.fr,https://linkedin.com/in/thomas-petit,Director,High,83,false,,,axa
-c7,Isabelle,Garcia,Responsable Engagements Sociétaux,RSE,i.garcia@axa.fr,https://linkedin.com/in/isabelle-garcia,Manager,Medium,65,false,,,axa
-c8,Laurent,Roux,CEO France,C-Suite,l.roux@axa.fr,https://linkedin.com/in/laurent-roux,C-Suite,Medium,71,false,,,axa
-c9,Nathalie,Fournier,CHRO Groupe,C-Suite,n.fournier@axa.fr,https://linkedin.com/in/nathalie-fournier,C-Suite,High,95,true,Pierre Duval (Responsage CEO),,axa
-c10,François,Girard,Directeur des Relations Sociales,HR,f.girard@axa.fr,https://linkedin.com/in/francois-girard,Director,High,81,false,,,axa
-c11,Emilie,Blanc,Responsable Formation & Développement,HR,e.blanc@axa.fr,https://linkedin.com/in/emilie-blanc,Manager,Medium,58,false,,,axa
-c12,Marc,Dubois,Directeur Opérations France,Management,m.dubois@axa.fr,https://linkedin.com/in/marc-dubois,VP,Low,38,false,,,axa
-c13,Claire,Lambert,VP Compliance & Ethics,Legal,c.lambert@axa.fr,https://linkedin.com/in/claire-lambert,VP,Medium,68,false,,,axa
-c14,David,Simon,Médecin du Travail Coordinateur,HR,d.simon@axa.fr,https://linkedin.com/in/david-simon,Manager,Medium,61,false,,,axa
+id,firstName,lastName,jobTitle,department,email,linkedinUrl,seniorityLevel,relevance,score,isWarm,companyId,warmConnection
+ct-axa-1,Nathalie,Fournier,CHRO Groupe,C-Suite,n.fournier@axa.fr,https://linkedin.com/in/nathalie-fournier,C-Suite,High,95,true,co-axa,Pierre Duval (Responsage CEO)
+ct-axa-2,Marie,Dupont,Directrice RH France,HR,m.dupont@axa.fr,https://linkedin.com/in/marie-dupont,VP,High,88,true,co-axa,Jean-Marc Lefèvre (Responsage)
+ct-axa-3,Sophie,Bernard,Responsable QVT & Prévention RPS,HR,s.bernard@axa.fr,https://linkedin.com/in/sophie-bernard,Manager,High,82,false,co-axa,
+ct-axa-4,Antoine,Leroy,Directeur Juridique Social,Legal,a.leroy@axa.fr,https://linkedin.com/in/antoine-leroy,Director,High,79,false,co-axa,
+ct-axa-5,Thomas,Petit,Directeur RSE,RSE,t.petit@axa.fr,https://linkedin.com/in/thomas-petit,Director,Medium,71,false,co-axa,
+ct-axa-6,Laurent,Roux,CEO France,C-Suite,l.roux@axa.fr,https://linkedin.com/in/laurent-roux,C-Suite,Medium,68,false,co-axa,
+ct-lvmh-1,Chantal,Gauthier,Chief People Officer,C-Suite,c.gauthier@lvmh.fr,https://linkedin.com/in/chantal-gauthier,C-Suite,High,91,true,co-lvmh,Alice Moreau (Responsage)
+ct-lvmh-2,Éric,Mansard,Directeur RH Maisons Mode,HR,e.mansard@lvmh.fr,https://linkedin.com/in/eric-mansard,VP,High,84,false,co-lvmh,
+ct-lvmh-3,Isabelle,Chevalier,Responsable Diversité & Inclusion,RSE,i.chevalier@lvmh.fr,https://linkedin.com/in/isabelle-chevalier,Manager,High,78,true,co-lvmh,Alice Moreau (Responsage)
+ct-lvmh-4,Julien,Fontaine,Directeur Juridique Groupe,Legal,j.fontaine@lvmh.fr,https://linkedin.com/in/julien-fontaine,Director,Medium,72,false,co-lvmh,
+ct-lvmh-5,Béatrice,Moulin,DRH Vins & Spiritueux,HR,b.moulin@lvmh.fr,https://linkedin.com/in/beatrice-moulin,Director,Medium,69,false,co-lvmh,
+ct-lvmh-6,Adrien,Collet,Responsable Bien-être au Travail,HR,a.collet@lvmh.fr,https://linkedin.com/in/adrien-collet,Manager,High,74,false,co-lvmh,
+ct-te-1,Dominique,Hérard,SVP Human Resources,C-Suite,d.herard@totalenergies.com,https://linkedin.com/in/dominique-herard,C-Suite,High,89,false,co-totalenergies,
+ct-te-2,Valérie,Stein,Directrice RH Raffinage France,HR,v.stein@totalenergies.com,https://linkedin.com/in/valerie-stein,VP,High,83,true,co-totalenergies,Marc Petit (Responsage)
+ct-te-3,Renaud,Lacombe,Directeur Relations Industrielles,HR,r.lacombe@totalenergies.com,https://linkedin.com/in/renaud-lacombe,Director,High,76,false,co-totalenergies,
+ct-te-4,Sylvie,Breton,Responsable Prévention & Sécurité,HR,s.breton@totalenergies.com,https://linkedin.com/in/sylvie-breton,Manager,High,73,false,co-totalenergies,
+ct-te-5,Philippe,Dauger,Directeur Juridique Social,Legal,p.dauger@totalenergies.com,https://linkedin.com/in/philippe-dauger,Director,Medium,67,false,co-totalenergies,
+ct-te-6,Arnaud,Villard,VP RSE & Transition Juste,RSE,a.villard@totalenergies.com,https://linkedin.com/in/arnaud-villard,VP,Medium,70,false,co-totalenergies,
+ct-san-1,Hélène,Marchand,Chief Human Resources Officer,C-Suite,h.marchand@sanofi.com,https://linkedin.com/in/helene-marchand,C-Suite,High,93,true,co-sanofi,Pierre Duval (Responsage CEO)
+ct-san-2,Cédric,Aubert,VP HR France & Europe du Sud,HR,c.aubert@sanofi.com,https://linkedin.com/in/cedric-aubert,VP,High,86,false,co-sanofi,
+ct-san-3,Laure,Tessier,Responsable Santé au Travail,HR,l.tessier@sanofi.com,https://linkedin.com/in/laure-tessier,Manager,High,80,true,co-sanofi,Jean-Marc Lefèvre (Responsage)
+ct-san-4,Guillaume,Perrin,Directeur Affaires Sociales,Legal,g.perrin@sanofi.com,https://linkedin.com/in/guillaume-perrin,Director,Medium,74,false,co-sanofi,
+ct-san-5,Amandine,Leroux,RSE & Engagement Collaborateurs,RSE,a.leroux@sanofi.com,https://linkedin.com/in/amandine-leroux,Manager,Medium,66,false,co-sanofi,
+ct-san-6,Bertrand,Cazaux,DRH R&D France,HR,b.cazaux@sanofi.com,https://linkedin.com/in/bertrand-cazaux,Director,High,77,false,co-sanofi,
+ct-bnp-1,Stéphanie,Vidal,Group Head of HR,C-Suite,s.vidal@bnpparibas.com,https://linkedin.com/in/stephanie-vidal,C-Suite,High,90,false,co-bnp,
+ct-bnp-2,Maxime,Lefranc,DRH Banque de Détail France,HR,m.lefranc@bnpparibas.com,https://linkedin.com/in/maxime-lefranc,VP,High,85,true,co-bnp,Claire Moreau (Responsage)
+ct-bnp-3,Camille,Rousseau,Responsable QVT & Prévention,HR,c.rousseau@bnpparibas.com,https://linkedin.com/in/camille-rousseau,Manager,High,81,true,co-bnp,Claire Moreau (Responsage)
+ct-bnp-4,Nicolas,Dupré,Directeur Droit Social,Legal,n.dupre@bnpparibas.com,https://linkedin.com/in/nicolas-dupre,Director,Medium,71,false,co-bnp,
+ct-bnp-5,Marina,Gros,Responsable Engagement & RSE,RSE,m.gros@bnpparibas.com,https://linkedin.com/in/marina-gros,Manager,Medium,64,false,co-bnp,
+ct-bnp-6,Olivier,Marin,VP Employee Relations,HR,o.marin@bnpparibas.com,https://linkedin.com/in/olivier-marin,VP,High,82,false,co-bnp,

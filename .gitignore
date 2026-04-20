@@ -24,3 +24,10 @@ dist-ssr
 *.sw?.env
 
 /src/generated/prisma
+
+.claude
+docs
+inputs
+scripts/data
+CLAUDE.md
+.env

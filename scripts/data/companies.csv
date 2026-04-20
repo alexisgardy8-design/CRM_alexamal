@@ -1,6 +1,6 @@
 id,name,sector,headcount,revenueBand,logoPlaceholder,departments
-axa,AXA,Assurance & Services Financiers,145000,> 100 Md€,AXA,HR|Legal|RSE|C-Suite|Management
-total,TotalEnergies,Énergie,101000,> 200 Md€,TE,HR|Legal|RSE|C-Suite
-bouygues,Bouygues,Construction & Télécoms,129000,40-50 Md€,BY,HR|Legal|RSE|C-Suite|Management
-lvmh,LVMH,Luxe,213000,> 80 Md€,LV,HR|Legal|RSE|C-Suite
-carrefour,Carrefour,Distribution,321000,> 80 Md€,CA,HR|Legal|RSE|C-Suite|Management
+co-axa,"AXA",Assurance & Services Financiers,145000,> 100 Md€,AXA,HR|Legal|RSE|C-Suite|Management
+co-lvmh,"LVMH",Luxe & Mode,213000,> 80 Md€,LV,HR|Legal|RSE|C-Suite
+co-totalenergies,"TotalEnergies",Énergie & Pétrochimie,101000,> 200 Md€,TE,HR|Legal|RSE|C-Suite|Management
+co-sanofi,"Sanofi",Santé & Pharmacie,91000,40-50 Md€,SFI,HR|Legal|RSE|C-Suite
+co-bnp,"BNP Paribas",Banque & Finance,190000,> 40 Md€,BNP,HR|Legal|RSE|C-Suite|Management

@@ -1,36 +1,43 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
-import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
 import { useCRM, DEFAULT_WEIGHTS, ScoringWeights } from '@/context/CRMContext';
 import { RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
 
-interface WeightSliderProps {
+interface WeightRowProps {
   label: string;
   description: string;
   value: number;
   onChange: (v: number) => void;
 }
 
-function WeightSlider({ label, description, value, onChange }: WeightSliderProps) {
+function WeightRow({ label, description, value, onChange }: WeightRowProps) {
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <div>
-          <Label className="text-sm font-medium">{label}</Label>
-          <p className="text-xs text-muted-foreground">{description}</p>
-        </div>
-        <span className="text-sm font-bold text-primary tabular-nums w-10 text-right">{value}%</span>
+    <div
+      className="flex items-center gap-6 py-4"
+      style={{ borderBottom: '1px solid var(--brd)' }}
+    >
+      <div className="flex-1 min-w-0">
+        <p className="text-[13px] font-medium" style={{ color: 'var(--tx)' }}>{label}</p>
+        <p className="text-[12px] mt-0.5" style={{ color: 'var(--tx3)' }}>{description}</p>
       </div>
-      <Slider value={[value]} onValueChange={([v]) => onChange(v)} min={0} max={50} step={1} className="w-full" />
+      <div className="flex items-center gap-4 w-56 shrink-0">
+        <Slider
+          value={[value]}
+          onValueChange={([v]) => onChange(v)}
+          min={0} max={50} step={1}
+          className="flex-1"
+        />
+        <span className="text-[13px] font-mono font-semibold w-10 text-right" style={{ color: 'var(--brand)' }}>
+          {value}%
+        </span>
+      </div>
     </div>
   );
 }
 
 const SCORING_GROUPS = [
   {
-    title: '🎯 Fonction',
+    title: 'Fonction',
     description: 'Poids liés au poste et à la position hiérarchique du contact',
     keys: [
       { key: 'titleRelevance' as keyof ScoringWeights, label: 'Pertinence du titre', desc: 'DRH, CHRO, Directeur Juridique = score max' },
@@ -39,17 +46,17 @@ const SCORING_GROUPS = [
     ],
   },
   {
-    title: '🤝 Lien',
+    title: 'Lien',
     description: 'Poids liés aux connexions internes et au réseau',
     keys: [
       { key: 'internalConnection' as keyof ScoringWeights, label: 'Connexion interne', desc: 'Contact connu chez Responsage (warm path)' },
     ],
   },
   {
-    title: '💼 Potentiel de deal',
-    description: 'Poids liés au potentiel commercial de l\'opportunité',
+    title: 'Potentiel de deal',
+    description: "Poids liés au potentiel commercial de l'opportunité",
     keys: [
-      { key: 'companySize' as keyof ScoringWeights, label: 'Taille de l\'entreprise', desc: 'Plus de collaborateurs = plus de sièges' },
+      { key: 'companySize' as keyof ScoringWeights, label: "Taille de l'entreprise", desc: 'Plus de collaborateurs = plus de sièges' },
       { key: 'triggerEvent' as keyof ScoringWeights, label: 'Événement déclencheur', desc: 'Nouvelle nomination, initiative RSE, presse...' },
     ],
   },
@@ -70,37 +77,53 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-4">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-foreground">Paramètres de scoring</h2>
-          <p className="text-sm text-muted-foreground">Ajustez la pondération des facteurs de scoring des prospects</p>
+          <h2 className="text-[15px] font-semibold" style={{ color: 'var(--tx)', letterSpacing: '-0.3px' }}>Paramètres de scoring</h2>
+          <p className="text-[12px] font-mono mt-0.5" style={{ color: 'var(--tx3)' }}>Pondération des facteurs de scoring</p>
         </div>
-        <Button variant="outline" size="sm" onClick={handleReset}>
-          <RotateCcw className="h-3.5 w-3.5 mr-1" />Réinitialiser
-        </Button>
+        <button
+          onClick={handleReset}
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+          style={{ border: '1px solid var(--brd)', color: 'var(--tx2)', background: 'transparent' }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg3)'; (e.currentTarget as HTMLElement).style.color = 'var(--tx)'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; (e.currentTarget as HTMLElement).style.color = 'var(--tx2)'; }}
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          Réinitialiser
+        </button>
       </div>
 
-      <Card className="shadow-card">
-        <CardContent className="pt-4 pb-2">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Total des poids</span>
-            <span className={`text-sm font-bold tabular-nums ${totalWeight === 100 ? 'text-accent' : 'text-destructive'}`}>
-              {totalWeight}% {totalWeight !== 100 && '(doit être 100%)'}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Total */}
+      <div
+        className="flex items-center justify-between px-5 py-3 rounded-[10px]"
+        style={{ background: 'var(--bg2)', border: '1px solid var(--brd)' }}
+      >
+        <span className="text-[13px] font-medium" style={{ color: 'var(--tx)' }}>Total des poids</span>
+        <span
+          className="text-[13px] font-bold font-mono"
+          style={{ color: totalWeight === 100 ? 'var(--c-green)' : 'var(--c-red)' }}
+        >
+          {totalWeight}% {totalWeight !== 100 && '(doit être 100%)'}
+        </span>
+      </div>
 
+      {/* Groups */}
       {SCORING_GROUPS.map(group => (
-        <Card key={group.title} className="shadow-card">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base">{group.title}</CardTitle>
-            <CardDescription className="text-xs">{group.description}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
+        <div
+          key={group.title}
+          className="rounded-[10px] overflow-hidden"
+          style={{ background: 'var(--bg2)', border: '1px solid var(--brd)' }}
+        >
+          <div className="px-5 py-4" style={{ borderBottom: '1px solid var(--brd)' }}>
+            <p className="text-[13px] font-semibold" style={{ color: 'var(--tx)', letterSpacing: '-0.2px' }}>{group.title}</p>
+            <p className="text-[12px] mt-0.5" style={{ color: 'var(--tx3)' }}>{group.description}</p>
+          </div>
+          <div className="px-5">
             {group.keys.map(({ key, label, desc }) => (
-              <WeightSlider
+              <WeightRow
                 key={key}
                 label={label}
                 description={desc}
@@ -108,8 +131,8 @@ export default function SettingsPage() {
                 onChange={v => updateWeight(key, v)}
               />
             ))}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       ))}
     </div>
   );

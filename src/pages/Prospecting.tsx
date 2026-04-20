@@ -4,10 +4,8 @@ import { useCRM } from '@/context/CRMContext';
 import { api } from '@/lib/api';
 import { ContactCard } from '@/components/crm/ContactCard';
 import { ContactDetailPanel } from '@/components/crm/ContactDetailPanel';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Search, Download, SortAsc, SortDesc, Filter } from 'lucide-react';
+import { Search, Download, ArrowUpDown } from 'lucide-react';
 import { Department, Contact } from '@/types/crm';
 import { AddContactDialog } from '@/components/crm/AddContactDialog';
 
@@ -52,44 +50,78 @@ export default function Prospecting() {
   return (
     <div className="flex h-full gap-4">
       <div className="flex-1 space-y-4 min-w-0">
+        {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-foreground">Prospection — {selectedCompany.name}</h2>
-            <p className="text-sm text-muted-foreground">{contacts.length} contacts identifiés</p>
+            <h2 className="text-[15px] font-semibold" style={{ color: 'var(--tx)', letterSpacing: '-0.3px' }}>
+              Prospection — {selectedCompany.name}
+            </h2>
+            <p className="text-[12px] font-mono mt-0.5" style={{ color: 'var(--tx3)' }}>
+              {contacts.length} contacts identifiés
+            </p>
           </div>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={() => setSortAsc(!sortAsc)} className="text-xs border-border/50">
-              {sortAsc ? <SortAsc className="h-3.5 w-3.5 mr-1" /> : <SortDesc className="h-3.5 w-3.5 mr-1" />}
-              Score
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleExportCSV} className="text-xs border-border/50">
-              <Download className="h-3.5 w-3.5 mr-1" />CSV
-            </Button>
+            <button
+              onClick={() => setSortAsc(!sortAsc)}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+              style={{ border: '1px solid var(--brd)', color: 'var(--tx2)', background: 'transparent' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg3)'; (e.currentTarget as HTMLElement).style.color = 'var(--tx)'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; (e.currentTarget as HTMLElement).style.color = 'var(--tx2)'; }}
+            >
+              <ArrowUpDown className="h-3.5 w-3.5" />
+              Score {sortAsc ? '↑' : '↓'}
+            </button>
+            <button
+              onClick={handleExportCSV}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-all"
+              style={{ border: '1px solid var(--brd)', color: 'var(--tx2)', background: 'transparent' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg3)'; (e.currentTarget as HTMLElement).style.color = 'var(--tx)'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; (e.currentTarget as HTMLElement).style.color = 'var(--tx2)'; }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              CSV
+            </button>
             <AddContactDialog />
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
+        {/* Search + filters */}
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="relative">
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5"
+              style={{ color: 'var(--tx3)' }}
+            />
+            <input
+              type="text"
               placeholder="Rechercher un contact..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9 h-9 bg-card border-border/50"
+              className="pl-9 pr-3 h-9 rounded-lg text-[13px] outline-none w-64 transition-all"
+              style={{
+                background: 'var(--bg3)',
+                border: '1px solid var(--brd)',
+                color: 'var(--tx)',
+              }}
+              onFocus={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd-hover)'; }}
+              onBlur={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd)'; }}
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <Filter className="h-4 w-4 text-muted-foreground" />
             {DEPARTMENTS.map(dept => (
               <button
                 key={dept}
                 onClick={() => setDeptFilter(dept)}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                  deptFilter === dept
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-accent text-muted-foreground hover:bg-accent/80 hover:text-foreground'
-                }`}
+                className="px-3 py-1 rounded-[20px] text-[12px] font-medium transition-all"
+                style={deptFilter === dept ? {
+                  background: 'color-mix(in oklch, var(--brand) 15%, transparent)',
+                  color: 'var(--brand)',
+                  border: '1px solid color-mix(in oklch, var(--brand) 30%, transparent)',
+                } : {
+                  background: 'var(--bg3)',
+                  color: 'var(--tx2)',
+                  border: '1px solid var(--brd)',
+                }}
               >
                 {dept === 'All' ? 'Tous' : dept}
               </button>
@@ -99,19 +131,21 @@ export default function Prospecting() {
 
         {isLoading ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+            {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 rounded-[10px]" />)}
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-            {contacts.map(contact => (
-              <ContactCard key={contact.id} contact={contact} onClick={() => setSelectedContact(contact)} />
+            {contacts.map((contact, i) => (
+              <div key={contact.id} className="animate-fade-in" style={{ animationDelay: `${i * 30}ms` }}>
+                <ContactCard contact={contact} onClick={() => setSelectedContact(contact)} />
+              </div>
             ))}
           </div>
         )}
 
         {!isLoading && contacts.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <p className="text-sm">Aucun contact trouvé pour ces critères.</p>
+          <div className="py-16 text-center">
+            <p className="text-[13px]" style={{ color: 'var(--tx3)' }}>Aucun contact trouvé pour ces critères.</p>
           </div>
         )}
       </div>

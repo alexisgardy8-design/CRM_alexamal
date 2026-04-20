@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -6,77 +6,105 @@
 
 @layer base {
   :root {
-    --background: 222 47% 5%;
-    --foreground: 210 40% 96%;
+    /* === CRM Design Tokens === */
+    --bg:          #0f0e0d;
+    --bg2:         #171614;
+    --bg3:         #1e1c1a;
+    --bg4:         #252220;
+    --brd:         rgba(255,255,255,0.07);
+    --brd-hover:   rgba(255,255,255,0.14);
+    --tx:          #e8e4df;
+    --tx2:         #8c877f;
+    --tx3:         #5a554f;
+    --brand:       oklch(0.72 0.18 220);
+    --c-green:     oklch(0.72 0.18 145);
+    --c-amber:     oklch(0.78 0.18 65);
+    --c-red:       oklch(0.65 0.20 25);
 
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 96%;
+    /* === Shadcn compat (HSL) === */
+    --background:             20 5% 6%;
+    --foreground:             30 10% 91%;
+    --card:                   20 5% 9%;
+    --card-foreground:        30 10% 91%;
+    --popover:                20 5% 9%;
+    --popover-foreground:     30 10% 91%;
+    --primary:                210 55% 52%;
+    --primary-foreground:     0 0% 100%;
+    --secondary:              20 5% 12%;
+    --secondary-foreground:   30 10% 91%;
+    --muted:                  20 5% 12%;
+    --muted-foreground:       30 5% 55%;
+    --accent:                 20 5% 12%;
+    --accent-foreground:      30 10% 91%;
+    --destructive:            10 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border:                 20 4% 11%;
+    --input:                  20 5% 12%;
+    --ring:                   210 55% 52%;
+    --radius:                 0.5rem;
 
-    --popover: 222 47% 8%;
-    --popover-foreground: 210 40% 96%;
+    --sidebar-background:           20 5% 9%;
+    --sidebar-foreground:           30 10% 91%;
+    --sidebar-primary:              210 55% 52%;
+    --sidebar-primary-foreground:   0 0% 100%;
+    --sidebar-accent:               20 5% 12%;
+    --sidebar-accent-foreground:    30 10% 91%;
+    --sidebar-border:               20 4% 11%;
+    --sidebar-ring:                 210 55% 52%;
 
-    --primary: 239 84% 67%;
-    --primary-foreground: 222 47% 8%;
-
-    --secondary: 217 33% 14%;
-    --secondary-foreground: 210 40% 96%;
-
-    --muted: 217 33% 14%;
-    --muted-foreground: 215 16% 55%;
-
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 96%;
-
-    --destructive: 0 63% 55%;
-    --destructive-foreground: 210 40% 96%;
-
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 239 84% 67%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 222 47% 4%;
-    --sidebar-foreground: 210 30% 80%;
-    --sidebar-primary: 239 84% 67%;
-    --sidebar-primary-foreground: 210 40% 96%;
-    --sidebar-accent: 217 33% 14%;
-    --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 217 33% 15%;
-    --sidebar-ring: 239 84% 67%;
-
-    --score-high: 160 84% 55%;
-    --score-medium: 38 92% 55%;
-    --score-low: 0 84% 60%;
-    --dept-hr: 217 71% 53%;
-    --dept-legal: 271 51% 54%;
-    --dept-rse: 160 60% 45%;
-    --dept-csuite: 28 80% 52%;
-    --dept-management: 45 93% 47%;
-    --dept-other: 215 14% 60%;
-    --warm-badge: 38 92% 55%;
+    --score-high:       145 72% 55%;
+    --score-medium:     38  92% 55%;
+    --score-low:        0   84% 60%;
+    --dept-hr:          217 71% 53%;
+    --dept-legal:       271 51% 54%;
+    --dept-rse:         160 60% 45%;
+    --dept-csuite:      28  80% 52%;
+    --dept-management:  45  93% 47%;
+    --dept-other:       215 14% 60%;
+    --warm-badge:       38  92% 55%;
   }
 }
 
 @layer base {
-  * { @apply border-border; }
-  body { @apply bg-background text-foreground font-sans antialiased; }
+  * { border-color: var(--brd); }
+
+  body {
+    background: var(--bg);
+    color: var(--tx);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--tx3); }
 }
 
 @layer utilities {
+  .font-mono { font-family: 'DM Mono', monospace; }
+
   .gradient-primary {
-    background: linear-gradient(135deg, hsl(239 60% 18%) 0%, hsl(222 47% 8%) 100%);
+    background: linear-gradient(135deg, color-mix(in oklch, var(--brand) 15%, var(--bg2)) 0%, var(--bg2) 100%);
   }
-  .gradient-accent {
-    background: linear-gradient(135deg, hsl(239 84% 67%) 0%, hsl(262 83% 65%) 100%);
+  .shadow-card     { box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
+  .shadow-card-hover { box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+  .shadow-glow     { box-shadow: 0 0 12px color-mix(in oklch, var(--brand) 30%, transparent); }
+
+  .animate-fade-up {
+    animation: fadeUp 0.25s ease forwards;
   }
-  .shadow-card { box-shadow: 0 1px 3px 0 rgba(0,0,0,0.4), 0 1px 2px -1px rgba(0,0,0,0.4); }
-  .shadow-card-hover { box-shadow: 0 4px 12px 0 rgba(99,102,241,0.2); }
-  .shadow-glow-indigo { box-shadow: 0 0 12px rgba(99,102,241,0.25); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes fade-in {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 .animate-fade-in { animation: fade-in 0.25s ease-out forwards; }

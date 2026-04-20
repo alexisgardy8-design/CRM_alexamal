@@ -1,6 +1,5 @@
 import { ReactNode, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from './AppSidebar';
 import { useCRM } from '@/context/CRMContext';
 import { api } from '@/lib/api';
@@ -22,49 +21,69 @@ export function AppLayout({ children }: { children: ReactNode }) {
   }, [companies, selectedCompany.id, setSelectedCompany]);
 
   return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full">
-        <AppSidebar />
-        <div className="flex-1 flex flex-col min-w-0">
-          <header className="h-14 flex items-center justify-between border-b border-border/40 bg-card/50 backdrop-blur-sm px-4 shrink-0">
-            <div className="flex items-center gap-3">
-              <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
-              <div className="h-5 w-px bg-border/50" />
-              {companies.length === 0 ? (
-                <Skeleton className="h-8 w-48" />
-              ) : (
-                <Select
-                  value={selectedCompany.id}
-                  onValueChange={v => {
-                    const c = companies.find(co => co.id === v);
-                    if (c) setSelectedCompany(c);
-                  }}
+    <div className="flex min-h-screen" style={{ background: 'var(--bg)' }}>
+      <AppSidebar />
+
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Topbar */}
+        <header
+          className="h-[60px] flex items-center justify-between px-6 shrink-0"
+          style={{
+            background: 'var(--bg2)',
+            borderBottom: '1px solid var(--brd)',
+          }}
+        >
+          <div className="flex flex-col gap-0.5">
+            {companies.length === 0 ? (
+              <Skeleton className="h-5 w-40" />
+            ) : (
+              <Select
+                value={selectedCompany.id}
+                onValueChange={v => {
+                  const c = companies.find(co => co.id === v);
+                  if (c) setSelectedCompany(c);
+                }}
+              >
+                <SelectTrigger
+                  className="border-0 bg-transparent p-0 h-auto text-[15px] font-semibold focus:ring-0 focus:ring-offset-0 gap-1.5"
+                  style={{ color: 'var(--tx)', letterSpacing: '-0.3px' }}
                 >
-                  <SelectTrigger className="w-[200px] border-0 bg-accent/30 h-8 text-sm font-medium">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {companies.map(c => (
-                      <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              {selectedCompany.id && (
-                <>
-                  <span className="text-xs text-muted-foreground">{selectedCompany.headcount.toLocaleString('fr-FR')} collaborateurs</span>
-                  <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">{selectedCompany.sector}</span>
-                </>
-              )}
-            </div>
-          </header>
-          <main className="flex-1 overflow-auto p-6 bg-background">
-            {children}
-          </main>
-        </div>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {companies.map(c => (
+                    <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+            {selectedCompany.id && (
+              <p className="text-[12px] font-mono" style={{ color: 'var(--tx3)' }}>
+                {selectedCompany.sector} · {selectedCompany.headcount.toLocaleString('fr-FR')} collab.
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {selectedCompany.id && (
+              <span
+                className="text-[11px] font-mono px-2 py-0.5 rounded"
+                style={{
+                  background: 'color-mix(in oklch, var(--brand) 12%, transparent)',
+                  color: 'var(--brand)',
+                }}
+              >
+                {selectedCompany.sector}
+              </span>
+            )}
+          </div>
+        </header>
+
+        {/* Content */}
+        <main className="flex-1 overflow-auto p-6" style={{ background: 'var(--bg)' }}>
+          {children}
+        </main>
       </div>
-    </SidebarProvider>
+    </div>
   );
 }

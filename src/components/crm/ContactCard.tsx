@@ -1,73 +1,109 @@
 import { Contact } from '@/types/crm';
-import { Flame, ExternalLink } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
+import { Flame } from 'lucide-react';
 
 const DEPT_HEX: Record<string, string> = {
   HR: '#4A90D9', Legal: '#9B59B6', RSE: '#2ECC71',
   'C-Suite': '#E67E22', Management: '#F1C40F', Other: '#95A5A6',
 };
 
-function ScoreRing({ score }: { score: number }) {
-  const r = 16;
-  const circ = 2 * Math.PI * r;
-  const offset = circ - (score / 100) * circ;
-  const color = score >= 80 ? '#34d399' : score >= 50 ? '#f59e0b' : '#f43f5e';
+function hashHue(name: string): number {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffff;
+  return h % 360;
+}
+
+function Avatar({ name }: { name: string }) {
+  const hue = hashHue(name);
+  const initials = name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
   return (
-    <svg width="40" height="40" viewBox="0 0 40 40" style={{ transform: 'rotate(-90deg)' }} className="shrink-0">
-      <circle cx="20" cy="20" r={r} fill="none" stroke="hsl(217 33% 17%)" strokeWidth="3.5" />
-      <circle cx="20" cy="20" r={r} fill="none" stroke={color} strokeWidth="3.5"
-        strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-        style={{ transition: 'stroke-dashoffset 0.6s ease-out' }} />
-      <text x="20" y="20" textAnchor="middle" dominantBaseline="central"
-        fill="hsl(210 40% 96%)" fontSize="9" fontWeight="700"
-        style={{ transform: 'rotate(90deg)', transformOrigin: '20px 20px' }}>
-        {score}
-      </text>
-    </svg>
+    <div
+      className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-[11px] font-semibold"
+      style={{
+        background: `oklch(0.6 0.2 ${hue} / 0.2)`,
+        color:      `oklch(0.75 0.2 ${hue})`,
+      }}
+    >
+      {initials}
+    </div>
   );
+}
+
+function ScoreBar({ score }: { score: number }) {
+  const color = score >= 80 ? 'var(--c-green)' : score >= 50 ? 'var(--c-amber)' : 'var(--c-red)';
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className="w-14 h-1 rounded-full overflow-hidden" style={{ background: 'var(--bg4)' }}>
+        <div className="h-full rounded-full" style={{ width: `${score}%`, background: color }} />
+      </div>
+      <span className="font-mono text-[12px]" style={{ color: 'var(--tx2)' }}>{score}</span>
+    </div>
+  );
+}
+
+const tagVariants: Record<string, string> = {
+  green: 'bg-c-green/10 text-c-green',
+  amber: 'bg-c-amber/10 text-c-amber',
+  red:   'bg-c-red/10 text-c-red',
+  blue:  'bg-brand/10 text-brand',
+  gray:  'bg-bg4 text-tx3',
+};
+
+function relevanceTag(rel: string) {
+  if (rel === 'High')   return tagVariants.green;
+  if (rel === 'Medium') return tagVariants.amber;
+  return tagVariants.gray;
 }
 
 interface Props { contact: Contact; onClick: () => void; }
 
 export function ContactCard({ contact, onClick }: Props) {
   const deptColor = DEPT_HEX[contact.department] ?? '#95A5A6';
+  const fullName = `${contact.firstName} ${contact.lastName}`;
+
   return (
     <button
       onClick={onClick}
-      className="w-full text-left p-4 rounded-xl border border-border/50 bg-card hover:border-primary/30 hover:shadow-card-hover transition-all duration-200 group"
+      className="w-full text-left p-4 rounded-[10px] transition-all group"
+      style={{
+        background: 'var(--bg2)',
+        border: '1px solid var(--brd)',
+      }}
+      onMouseEnter={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd-hover)';
+      }}
+      onMouseLeave={e => {
+        (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd)';
+      }}
     >
       <div className="flex items-start gap-3">
-        <ScoreRing score={contact.score} />
+        <Avatar name={fullName} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-sm font-semibold text-foreground truncate">
-              {contact.firstName} {contact.lastName}
+            <span className="text-[13px] font-medium truncate" style={{ color: 'var(--tx)' }}>
+              {fullName}
             </span>
-            {contact.isWarm && <Flame className="h-3.5 w-3.5 text-amber-400 shrink-0 animate-pulse" />}
+            {contact.isWarm && <Flame className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--c-amber)' }} />}
           </div>
-          <p className="text-xs text-muted-foreground truncate mb-2">{contact.jobTitle}</p>
+          <p className="text-[12px] truncate mb-2" style={{ color: 'var(--tx2)' }}>{contact.jobTitle}</p>
           <div className="flex items-center gap-2 flex-wrap">
             <span
-              className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+              className="px-2 py-0.5 rounded text-[11px] font-medium font-mono"
               style={{ backgroundColor: `${deptColor}20`, color: deptColor }}
             >
               {contact.department}
             </span>
-            <span className="text-xs text-muted-foreground/60">{contact.seniorityLevel}</span>
-            <Badge variant="outline"
-              className={`text-xs py-0 border-border/50 ${
-                contact.relevance === 'High' ? 'text-emerald-400 border-emerald-500/30' :
-                contact.relevance === 'Medium' ? 'text-amber-400 border-amber-500/30' :
-                'text-muted-foreground'
-              }`}>
+            <span className="text-[11px] font-mono" style={{ color: 'var(--tx3)' }}>{contact.seniorityLevel}</span>
+            <span className={`px-2 py-0.5 rounded text-[11px] font-medium font-mono ${relevanceTag(contact.relevance)}`}>
               {contact.relevance}
-            </Badge>
+            </span>
           </div>
         </div>
-        <ExternalLink className="h-3.5 w-3.5 text-muted-foreground opacity-0 group-hover:opacity-60 transition-opacity shrink-0 mt-1" />
+        <ScoreBar score={contact.score} />
       </div>
       {contact.isWarm && contact.warmConnection && (
-        <p className="mt-2 text-xs text-amber-400/70 pl-12">via {contact.warmConnection}</p>
+        <p className="mt-2 text-[11px] font-mono pl-11" style={{ color: 'var(--c-amber)' }}>
+          via {contact.warmConnection}
+        </p>
       )}
     </button>
   );

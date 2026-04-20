@@ -2,15 +2,16 @@ import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useCRM } from '@/context/CRMContext';
 import { api } from '@/lib/api';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Search, ArrowUpDown } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Search, ArrowUpDown } from 'lucide-react';
 import { Contact } from '@/types/crm';
 
 type SortKey = 'score' | 'lastName' | 'department' | 'seniorityLevel';
+
+const DEPT_HEX: Record<string, string> = {
+  HR: '#4A90D9', Legal: '#9B59B6', RSE: '#2ECC71',
+  'C-Suite': '#E67E22', Management: '#F1C40F', Other: '#95A5A6',
+};
 
 export default function Database() {
   const { selectedCompany } = useCRM();
@@ -47,22 +48,46 @@ export default function Database() {
   };
 
   const scoreColor = (score: number) =>
-    score >= 80 ? 'text-emerald-400' : score >= 50 ? 'text-amber-400' : 'text-rose-500';
+    score >= 80 ? 'var(--c-green)' : score >= 50 ? 'var(--c-amber)' : 'var(--c-red)';
+
+  const relevanceStyle = (rel: string) =>
+    rel === 'High'
+      ? { background: 'color-mix(in oklch, var(--c-green) 12%, transparent)', color: 'var(--c-green)' }
+      : rel === 'Medium'
+      ? { background: 'color-mix(in oklch, var(--c-amber) 12%, transparent)', color: 'var(--c-amber)' }
+      : { background: 'var(--bg4)', color: 'var(--tx3)' };
+
+  const SortTh = ({ label, k }: { label: string; k: SortKey }) => (
+    <th
+      className="px-4 pb-3 pt-3 text-left text-[11px] font-mono uppercase tracking-[0.8px] cursor-pointer select-none"
+      style={{ color: sortKey === k ? 'var(--tx2)' : 'var(--tx3)' }}
+      onClick={() => toggleSort(k)}
+    >
+      <span className="flex items-center gap-1">
+        {label}
+        <ArrowUpDown className="h-3 w-3 opacity-50" />
+      </span>
+    </th>
+  );
 
   return (
     <div className="space-y-4 max-w-7xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-xl font-bold text-foreground">Base de données</h2>
-          <p className="text-sm text-muted-foreground">{contacts.length} contacts</p>
+          <h2 className="text-[15px] font-semibold" style={{ color: 'var(--tx)', letterSpacing: '-0.3px' }}>Base de données</h2>
+          <p className="text-[12px] font-mono mt-0.5" style={{ color: 'var(--tx3)' }}>{contacts.length} contacts</p>
         </div>
-        <div className="relative w-72">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5" style={{ color: 'var(--tx3)' }} />
+          <input
+            type="text"
             placeholder="Rechercher..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="pl-9 h-9 bg-card border-border/50"
+            className="pl-9 pr-3 h-9 rounded-lg text-[13px] w-64 outline-none transition-all"
+            style={{ background: 'var(--bg3)', border: '1px solid var(--brd)', color: 'var(--tx)' }}
+            onFocus={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd-hover)'; }}
+            onBlur={e => { (e.currentTarget as HTMLElement).style.borderColor = 'var(--brd)'; }}
           />
         </div>
       </div>
@@ -72,57 +97,55 @@ export default function Database() {
           {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
         </div>
       ) : (
-        <div className="rounded-xl border border-border/50 overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow className="border-border/50 bg-card/50 hover:bg-card/50">
-                <TableHead>
-                  <Button variant="ghost" size="sm" onClick={() => toggleSort('lastName')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                    Nom <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                  </Button>
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground">Titre</TableHead>
-                <TableHead>
-                  <Button variant="ghost" size="sm" onClick={() => toggleSort('department')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                    Département <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                  </Button>
-                </TableHead>
-                <TableHead>
-                  <Button variant="ghost" size="sm" onClick={() => toggleSort('seniorityLevel')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                    Niveau <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                  </Button>
-                </TableHead>
-                <TableHead>
-                  <Button variant="ghost" size="sm" onClick={() => toggleSort('score')} className="h-auto p-0 text-xs font-semibold text-muted-foreground hover:text-foreground">
-                    Score <ArrowUpDown className="ml-1 h-3 w-3 inline" />
-                  </Button>
-                </TableHead>
-                <TableHead className="text-xs font-semibold text-muted-foreground">Pertinence</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+        <div className="rounded-[10px] overflow-hidden" style={{ border: '1px solid var(--brd)' }}>
+          <table className="w-full border-collapse">
+            <thead>
+              <tr style={{ background: 'var(--bg2)' }}>
+                <SortTh label="Nom"        k="lastName" />
+                <th className="px-4 pb-3 pt-3 text-left text-[11px] font-mono uppercase tracking-[0.8px]" style={{ color: 'var(--tx3)' }}>Titre</th>
+                <SortTh label="Département" k="department" />
+                <SortTh label="Niveau"      k="seniorityLevel" />
+                <SortTh label="Score"       k="score" />
+                <th className="px-4 pb-3 pt-3 text-left text-[11px] font-mono uppercase tracking-[0.8px]" style={{ color: 'var(--tx3)' }}>Pertinence</th>
+              </tr>
+            </thead>
+            <tbody>
               {contacts.map(c => (
-                <TableRow key={c.id} className="border-border/30 hover:bg-accent/20 transition-colors">
-                  <TableCell className="font-medium text-foreground text-sm py-3">
+                <tr
+                  key={c.id}
+                  className="transition-colors"
+                  style={{ borderTop: '1px solid var(--brd)' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background = 'var(--bg3)'; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background = ''; }}
+                >
+                  <td className="px-4 py-3 text-[13px] font-medium" style={{ color: 'var(--tx)' }}>
                     {c.firstName} {c.lastName}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground max-w-48 truncate">{c.jobTitle}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className="text-xs border-border/50 text-muted-foreground">{c.department}</Badge>
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">{c.seniorityLevel}</TableCell>
-                  <TableCell className={`text-sm font-bold ${scoreColor(c.score)}`}>{c.score}</TableCell>
-                  <TableCell>
-                    <Badge variant="outline" className={`text-xs ${c.relevance === 'High' ? 'border-emerald-500/40 text-emerald-400' : c.relevance === 'Medium' ? 'border-amber-500/40 text-amber-400' : 'border-rose-500/40 text-rose-400'}`}>
+                  </td>
+                  <td className="px-4 py-3 text-[12px] max-w-48 truncate" style={{ color: 'var(--tx2)' }}>{c.jobTitle}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className="px-2 py-0.5 rounded text-[11px] font-mono font-medium"
+                      style={{ background: `${DEPT_HEX[c.department] ?? '#95A5A6'}20`, color: DEPT_HEX[c.department] ?? '#95A5A6' }}
+                    >
+                      {c.department}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-[12px] font-mono" style={{ color: 'var(--tx2)' }}>{c.seniorityLevel}</td>
+                  <td className="px-4 py-3 text-[13px] font-bold font-mono" style={{ color: scoreColor(c.score) }}>{c.score}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className="px-2 py-0.5 rounded text-[11px] font-mono font-medium"
+                      style={relevanceStyle(c.relevance)}
+                    >
                       {c.relevance}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
+                    </span>
+                  </td>
+                </tr>
               ))}
-            </TableBody>
-          </Table>
+            </tbody>
+          </table>
           {contacts.length === 0 && (
-            <div className="py-16 text-center text-sm text-muted-foreground">Aucun contact trouvé.</div>
+            <div className="py-16 text-center text-[13px]" style={{ color: 'var(--tx3)' }}>Aucun contact trouvé.</div>
           )}
         </div>
       )}

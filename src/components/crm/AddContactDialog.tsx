@@ -9,7 +9,6 @@ import { Plus } from 'lucide-react';
 import { useCRM } from '@/context/CRMContext';
 import { Contact, Department, SeniorityLevel, Relevance } from '@/types/crm';
 import { calculateScore } from '@/utils/scoring';
-import { getTriggerEventsByCompany } from '@/data/mockData';
 import { toast } from 'sonner';
 
 const DEPARTMENTS: Department[] = ['HR', 'Legal', 'RSE', 'C-Suite', 'Management', 'Other'];
@@ -40,7 +39,7 @@ export function AddContactDialog() {
       return;
     }
 
-    const hasTrigger = getTriggerEventsByCompany(selectedCompany.id).length > 0;
+    const hasTrigger = false;
     const weights = {
       titleRelevance: scoringWeights.titleRelevance / 100,
       seniorityLevel: scoringWeights.seniorityLevel / 100,

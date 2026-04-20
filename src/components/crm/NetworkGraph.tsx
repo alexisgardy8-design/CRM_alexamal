@@ -1,7 +1,11 @@
 import { useRef, useEffect, useState, useCallback } from 'react';
 import * as d3 from 'd3';
 import { Contact, Connection, Department } from '@/types/crm';
-import { getDepartmentHex } from '@/data/mockData';
+const DEPT_HEX: Record<string, string> = {
+  HR: '#4A90D9', Legal: '#9B59B6', RSE: '#2ECC71',
+  'C-Suite': '#E67E22', Management: '#F1C40F', Other: '#95A5A6',
+};
+const getDepartmentHex = (dept: string) => DEPT_HEX[dept] ?? '#95A5A6';
 
 interface NetworkGraphProps {
   contacts: Contact[];
