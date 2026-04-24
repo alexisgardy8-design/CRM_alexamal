@@ -86,11 +86,11 @@ export default function NetworkMapPage() {
         {/* Legend row */}
         <div className="flex items-center gap-5 shrink-0">
           <div className="flex items-center gap-2">
-            <div style={{ width: 20, height: 1.5, background: 'rgba(255,255,255,0.18)' }} />
+            <div style={{ width: 20, height: 1.5, background: 'rgba(76,79,105,0.3)' }} />
             <span className="text-[11px] font-mono" style={{ color: 'var(--tx3)' }}>Hiérarchique</span>
           </div>
           <div className="flex items-center gap-2">
-            <div style={{ width: 20, height: 1.5, background: 'rgba(100,160,255,0.4)' }} />
+            <div style={{ width: 20, height: 1.5, background: 'rgba(30,102,245,0.45)' }} />
             <span className="text-[11px] font-mono" style={{ color: 'var(--tx3)' }}>Collaboration</span>
           </div>
           <div className="flex items-center gap-2">

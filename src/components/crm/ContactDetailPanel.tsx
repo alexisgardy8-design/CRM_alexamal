@@ -51,7 +51,7 @@ export function ContactDetailPanel({ contact, onClose, outreachSuggestion }: Pro
           <div className="flex items-center gap-3">
             <div
               className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 text-[14px] font-semibold"
-              style={{ background: `oklch(0.6 0.2 ${hue} / 0.2)`, color: `oklch(0.75 0.2 ${hue})` }}
+              style={{ background: `oklch(0.92 0.07 ${hue})`, color: `oklch(0.40 0.20 ${hue})` }}
             >
               {initials}
             </div>

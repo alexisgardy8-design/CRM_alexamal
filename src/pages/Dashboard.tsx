@@ -26,8 +26,8 @@ function Avatar({ name, size = 32 }: { name: string; size?: number }) {
       className="rounded-full flex items-center justify-center shrink-0 font-semibold"
       style={{
         width: size, height: size,
-        background: `oklch(0.6 0.2 ${hue} / 0.2)`,
-        color: `oklch(0.75 0.2 ${hue})`,
+        background: `oklch(0.92 0.07 ${hue})`,
+        color: `oklch(0.40 0.20 ${hue})`,
         fontSize: size <= 28 ? 10 : 11,
       }}
     >

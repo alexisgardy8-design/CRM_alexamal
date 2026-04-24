@@ -6,62 +6,62 @@
 
 @layer base {
   :root {
-    /* === CRM Design Tokens === */
-    --bg:          #0f0e0d;
-    --bg2:         #171614;
-    --bg3:         #1e1c1a;
-    --bg4:         #252220;
-    --brd:         rgba(255,255,255,0.07);
-    --brd-hover:   rgba(255,255,255,0.14);
-    --tx:          #e8e4df;
-    --tx2:         #8c877f;
-    --tx3:         #5a554f;
-    --brand:       oklch(0.72 0.18 220);
-    --c-green:     oklch(0.72 0.18 145);
-    --c-amber:     oklch(0.78 0.18 65);
-    --c-red:       oklch(0.65 0.20 25);
+    /* === CRM Design Tokens — Catppuccin Latte (Light) === */
+    --bg:        #eff1f5;              /* page background */
+    --bg2:       #ffffff;              /* cards & panels */
+    --bg3:       #e6e9ef;              /* hover states & inputs */
+    --bg4:       #ccd0da;              /* progress bars & deep elements */
+    --brd:       rgba(0,0,0,0.09);     /* subtle border */
+    --brd-hover: rgba(0,0,0,0.18);     /* hover border */
+    --tx:        #4c4f69;              /* primary text */
+    --tx2:       #6c6f85;              /* secondary text */
+    --tx3:       #9ca0b0;              /* muted text */
+    --brand:     #1e66f5;              /* accent blue */
+    --c-green:   #40a02b;              /* green */
+    --c-amber:   #df8e1d;              /* amber */
+    --c-red:     #d20f39;              /* red */
 
     /* === Shadcn compat (HSL) === */
-    --background:             20 5% 6%;
-    --foreground:             30 10% 91%;
-    --card:                   20 5% 9%;
-    --card-foreground:        30 10% 91%;
-    --popover:                20 5% 9%;
-    --popover-foreground:     30 10% 91%;
-    --primary:                210 55% 52%;
+    --background:             228 14% 95%;
+    --foreground:             240 16% 35%;
+    --card:                   0 0% 100%;
+    --card-foreground:        240 16% 35%;
+    --popover:                0 0% 100%;
+    --popover-foreground:     240 16% 35%;
+    --primary:                220 90% 54%;
     --primary-foreground:     0 0% 100%;
-    --secondary:              20 5% 12%;
-    --secondary-foreground:   30 10% 91%;
-    --muted:                  20 5% 12%;
-    --muted-foreground:       30 5% 55%;
-    --accent:                 20 5% 12%;
-    --accent-foreground:      30 10% 91%;
-    --destructive:            10 72% 50%;
+    --secondary:              232 15% 91%;
+    --secondary-foreground:   240 16% 35%;
+    --muted:                  232 15% 91%;
+    --muted-foreground:       234 10% 63%;
+    --accent:                 232 15% 91%;
+    --accent-foreground:      240 16% 35%;
+    --destructive:            349 87% 44%;
     --destructive-foreground: 0 0% 100%;
-    --border:                 20 4% 11%;
-    --input:                  20 5% 12%;
-    --ring:                   210 55% 52%;
+    --border:                 225 9% 77%;
+    --input:                  225 9% 77%;
+    --ring:                   220 90% 54%;
     --radius:                 0.5rem;
 
-    --sidebar-background:           20 5% 9%;
-    --sidebar-foreground:           30 10% 91%;
-    --sidebar-primary:              210 55% 52%;
+    --sidebar-background:           0 0% 100%;
+    --sidebar-foreground:           240 16% 35%;
+    --sidebar-primary:              220 90% 54%;
     --sidebar-primary-foreground:   0 0% 100%;
-    --sidebar-accent:               20 5% 12%;
-    --sidebar-accent-foreground:    30 10% 91%;
-    --sidebar-border:               20 4% 11%;
-    --sidebar-ring:                 210 55% 52%;
+    --sidebar-accent:               232 15% 91%;
+    --sidebar-accent-foreground:    240 16% 35%;
+    --sidebar-border:               225 9% 77%;
+    --sidebar-ring:                 220 90% 54%;
 
-    --score-high:       145 72% 55%;
-    --score-medium:     38  92% 55%;
-    --score-low:        0   84% 60%;
+    --score-high:       138 70% 35%;
+    --score-medium:     38  80% 50%;
+    --score-low:        349 87% 44%;
     --dept-hr:          217 71% 53%;
     --dept-legal:       271 51% 54%;
-    --dept-rse:         160 60% 45%;
+    --dept-rse:         160 58% 38%;
     --dept-csuite:      28  80% 52%;
     --dept-management:  45  93% 47%;
     --dept-other:       215 14% 60%;
-    --warm-badge:       38  92% 55%;
+    --warm-badge:       38  80% 50%;
   }
 }
 
@@ -87,11 +87,11 @@
   .font-mono { font-family: 'DM Mono', monospace; }
 
   .gradient-primary {
-    background: linear-gradient(135deg, color-mix(in oklch, var(--brand) 15%, var(--bg2)) 0%, var(--bg2) 100%);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 8%, var(--bg2)) 0%, var(--bg2) 100%);
   }
-  .shadow-card     { box-shadow: 0 1px 3px rgba(0,0,0,0.5); }
-  .shadow-card-hover { box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
-  .shadow-glow     { box-shadow: 0 0 12px color-mix(in oklch, var(--brand) 30%, transparent); }
+  .shadow-card       { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .shadow-card-hover { box-shadow: 0 4px 12px rgba(0,0,0,0.10); }
+  .shadow-glow       { box-shadow: 0 0 12px color-mix(in srgb, var(--brand) 25%, transparent); }
 
   .animate-fade-up {
     animation: fadeUp 0.25s ease forwards;

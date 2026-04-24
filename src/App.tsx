@@ -10,6 +10,9 @@ import Prospecting from "@/pages/Prospecting";
 import NetworkMap from "@/pages/NetworkMap";
 import OutreachPage from "@/pages/Outreach";
 import SettingsPage from "@/pages/Settings";
+import AnalyticsPage from "@/pages/Analytics";
+import CalendarPage from "@/pages/Calendar";
+import CompaniesPage from "@/pages/Companies";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient({
@@ -35,6 +38,9 @@ const App = () => (
               <Route path="/prospecting" element={<Prospecting />} />
               <Route path="/network" element={<NetworkMap />} />
               <Route path="/outreach" element={<OutreachPage />} />
+              <Route path="/analytics" element={<AnalyticsPage />} />
+              <Route path="/calendar" element={<CalendarPage />} />
+              <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

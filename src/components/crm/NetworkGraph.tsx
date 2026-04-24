@@ -102,9 +102,9 @@ export function NetworkGraph({ contacts, connections, outreach, currentUser, onN
     // Arrowhead markers
     const defs = svg.append('defs');
     const ARROW_COLORS: Record<string, string> = {
-      reports_to: 'rgba(255,255,255,0.18)',
-      works_with:  'rgba(100,160,255,0.35)',
-      committee:   'rgba(255,200,60,0.45)',
+      reports_to: 'rgba(76,79,105,0.25)',
+      works_with:  'rgba(30,102,245,0.45)',
+      committee:   'rgba(223,142,29,0.55)',
     };
     ['reports_to', 'works_with', 'committee'].forEach(type => {
       defs.append('marker')
@@ -156,7 +156,7 @@ export function NetworkGraph({ contacts, connections, outreach, currentUser, onN
       .data(links)
       .join('line')
       .attr('class', 'vis')
-      .attr('stroke', d => d.type === 'reports_to' ? 'rgba(255,255,255,0.18)' : d.type === 'committee' ? 'rgba(255,200,60,0.4)' : 'rgba(100,160,255,0.3)')
+      .attr('stroke', d => d.type === 'reports_to' ? 'rgba(76,79,105,0.22)' : d.type === 'committee' ? 'rgba(223,142,29,0.45)' : 'rgba(30,102,245,0.35)')
       .attr('stroke-opacity', d => d.type === 'works_with' ? 0.35 : 0.25)
       .attr('stroke-width', 1.5)
       .attr('stroke-dasharray', d => d.type === 'committee' ? '5,4' : 'none')
@@ -197,7 +197,7 @@ export function NetworkGraph({ contacts, connections, outreach, currentUser, onN
       .attr('class', 'main')
       .attr('r', d => d.radius)
       .attr('fill', d => DEPT_HEX[d.contact.department] ?? '#95A5A6')
-      .attr('stroke', d => d.contact.isWarm ? 'var(--c-amber)' : 'rgba(255,255,255,0.3)')
+      .attr('stroke', d => d.contact.isWarm ? 'var(--c-amber)' : 'rgba(255,255,255,0.45)')
       .attr('stroke-width', d => d.contact.isWarm ? 3 : 1.5)
       .attr('opacity', 0.92);
 
@@ -216,7 +216,7 @@ export function NetworkGraph({ contacts, connections, outreach, currentUser, onN
       .text(d => `${d.contact.firstName[0]}. ${d.contact.lastName}`)
       .attr('font-size', 10)
       .attr('font-family', "'DM Sans', sans-serif")
-      .attr('fill', 'rgba(232,228,223,0.6)')
+      .attr('fill', '#6c6f85')
       .attr('text-anchor', 'middle')
       .attr('dy', d => d.radius + 14)
       .attr('pointer-events', 'none');

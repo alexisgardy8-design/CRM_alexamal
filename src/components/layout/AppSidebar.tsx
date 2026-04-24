@@ -1,14 +1,17 @@
-import { LayoutDashboard, Search, Share2, SendHorizonal, Settings } from 'lucide-react';
+import { LayoutDashboard, Search, Share2, SendHorizonal, Settings, BarChart2, CalendarDays, Building2 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const navItems = [
   { title: 'Dashboard',   url: '/',            icon: LayoutDashboard },
-  { title: 'Prospection', url: '/prospecting', icon: Search },
-  { title: 'Réseau',      url: '/network',     icon: Share2 },
-  { title: 'Outreach',    url: '/outreach',    icon: SendHorizonal },
-  { title: 'Paramètres',  url: '/settings',    icon: Settings },
+  { title: 'Entreprises', url: '/companies',   icon: Building2       },
+  { title: 'Prospection', url: '/prospecting', icon: Search          },
+  { title: 'Réseau',      url: '/network',     icon: Share2          },
+  { title: 'Outreach',    url: '/outreach',    icon: SendHorizonal   },
+  { title: 'Analytiques', url: '/analytics',   icon: BarChart2       },
+  { title: 'Calendrier',  url: '/calendar',    icon: CalendarDays    },
+  { title: 'Paramètres',  url: '/settings',    icon: Settings        },
 ];
 
 export function AppSidebar() {
@@ -57,8 +60,8 @@ export function AppSidebar() {
                   end={item.url === '/'}
                   className={`nav-item${isActive ? ' nav-active' : ''} flex items-center gap-2.5 px-[10px] py-2 rounded-lg text-[13px]`}
                   style={isActive ? {
-                    background: 'color-mix(in srgb, oklch(0.72 0.18 220) 12%, transparent)',
-                    color: 'oklch(0.72 0.18 220)',
+                    background: 'color-mix(in srgb, var(--brand) 12%, transparent)',
+                    color: 'var(--brand)',
                     fontWeight: 500,
                   } : {
                     color: 'var(--tx2)',
@@ -78,7 +81,7 @@ export function AppSidebar() {
           <div className="flex items-center gap-2.5">
             <div
               className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0"
-              style={{ background: 'color-mix(in oklch, var(--brand) 20%, transparent)', color: 'var(--brand)' }}
+              style={{ background: 'color-mix(in srgb, var(--brand) 12%, transparent)', color: 'var(--brand)' }}
             >
               {currentUser.initials}
             </div>
