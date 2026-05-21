@@ -64,3 +64,11 @@ model OutreachSuggestion {
   message   String
   priority  Int
 }
+
+model CrmUser {
+  id        String @id @default(cuid())
+  email     String @unique
+  firstName String
+  lastName  String
+  company   String @default("Responsage")
+}

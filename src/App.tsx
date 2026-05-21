@@ -4,7 +4,10 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CRMProvider } from "@/context/CRMContext";
+import { AuthProvider } from "@/context/AuthContext";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import LoginPage from "@/pages/LoginPage";
 import Dashboard from "@/pages/Dashboard";
 import Prospecting from "@/pages/Prospecting";
 import NetworkMap from "@/pages/NetworkMap";
@@ -30,23 +33,35 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <CRMProvider>
-        <BrowserRouter>
-          <AppLayout>
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/prospecting" element={<Prospecting />} />
-              <Route path="/network" element={<NetworkMap />} />
-              <Route path="/outreach" element={<OutreachPage />} />
-              <Route path="/analytics" element={<AnalyticsPage />} />
-              <Route path="/calendar" element={<CalendarPage />} />
-              <Route path="/companies" element={<CompaniesPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </AppLayout>
-        </BrowserRouter>
-      </CRMProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/*"
+              element={
+                <ProtectedRoute>
+                  <CRMProvider>
+                    <AppLayout>
+                      <Routes>
+                        <Route path="/" element={<Dashboard />} />
+                        <Route path="/prospecting" element={<Prospecting />} />
+                        <Route path="/network" element={<NetworkMap />} />
+                        <Route path="/outreach" element={<OutreachPage />} />
+                        <Route path="/analytics" element={<AnalyticsPage />} />
+                        <Route path="/calendar" element={<CalendarPage />} />
+                        <Route path="/companies" element={<CompaniesPage />} />
+                        <Route path="/settings" element={<SettingsPage />} />
+                        <Route path="*" element={<NotFound />} />
+                      </Routes>
+                    </AppLayout>
+                  </CRMProvider>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
 );

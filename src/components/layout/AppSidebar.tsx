@@ -1,6 +1,7 @@
-import { LayoutDashboard, Search, Share2, SendHorizonal, Settings, BarChart2, CalendarDays, Building2 } from 'lucide-react';
-import { NavLink } from 'react-router-dom';
+import { LayoutDashboard, Search, Share2, SendHorizonal, Settings, BarChart2, CalendarDays, Building2, LogOut } from 'lucide-react';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { useLocation } from 'react-router-dom';
+import { useAuthContext } from '@/context/AuthContext';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const navItems = [
@@ -16,7 +17,16 @@ const navItems = [
 
 export function AppSidebar() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { email, logout } = useAuthContext();
   const currentUser = useCurrentUser();
+  const displayName = `${currentUser.firstName} ${currentUser.lastName}`;
+  const initials = currentUser.initials || (email ? email.slice(0, 2).toUpperCase() : '?');
+
+  function handleLogout() {
+    logout();
+    navigate('/login', { replace: true });
+  }
 
   return (
     <>
@@ -83,14 +93,30 @@ export function AppSidebar() {
               className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0"
               style={{ background: 'color-mix(in srgb, var(--brand) 12%, transparent)', color: 'var(--brand)' }}
             >
-              {currentUser.initials}
+              {initials}
             </div>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="text-[12px] font-medium truncate" style={{ color: 'var(--tx)' }}>
-                {currentUser.firstName} {currentUser.lastName}
+                {displayName}
               </p>
-              <p className="text-[10px] font-mono truncate" style={{ color: 'var(--tx3)' }}>{currentUser.company}</p>
+              <p className="text-[10px] font-mono truncate" style={{ color: 'var(--tx3)' }}>{email}</p>
             </div>
+            <button
+              onClick={handleLogout}
+              className="shrink-0 p-1 rounded-[6px] transition-all"
+              style={{ color: 'var(--tx3)' }}
+              onMouseEnter={e => {
+                e.currentTarget.style.background = 'color-mix(in srgb, var(--c-red) 10%, transparent)';
+                e.currentTarget.style.color = 'var(--c-red)';
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.color = 'var(--tx3)';
+              }}
+              title="Se déconnecter"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </aside>

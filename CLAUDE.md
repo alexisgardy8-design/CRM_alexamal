@@ -99,7 +99,9 @@ No data fetching here — all data comes from React Query.
 | GET | `/api/companies/:id/connections` | Connections for company contacts |
 | GET | `/api/companies/:id/outreach` | Outreach suggestions sorted by priority |
 | POST | `/api/contacts` | Create a contact |
-| GET | `/api/me` | Current user profile (`UserProfile`) |
+| GET | `/api/me` | Current user profile (`UserProfile`) — requires auth cookie |
+| POST | `/api/auth/login` | Login — body `{ email, password }`, sets httpOnly cookie |
+| POST | `/api/auth/logout` | Logout — clears cookie |
 
 ---
 
@@ -116,6 +118,11 @@ No data fetching here — all data comes from React Query.
 | `src/components/layout/` | `AppLayout` (topbar + company selector) + `AppSidebar` (nav) |
 | `src/components/ui/` | Shadcn/ui primitives — edit rarely |
 | `src/hooks/useCurrentUser.ts` | React Query hook — fetches `/api/me`, fallback if not logged in |
+| `src/hooks/useAuth.ts` | Auth state hook — login/logout mutations + `isAuthenticated` |
+| `src/pages/LoginPage.tsx` | Login page — outside AppLayout, Catppuccin design |
+| `src/components/ProtectedRoute.tsx` | Route guard — redirects to `/login` if no valid session |
+| `server/middleware/requireAuth.ts` | Express middleware — verifies JWT cookie on all API routes |
+| `server/routes/auth.ts` | `/api/auth/login` + `/api/auth/logout` |
 | `server/datasource.ts` | Adapter — switches between Prisma and mockLoader |
 | `server/mockLoader.ts` | Reads mock CSVs from `scripts/data/`, caches on first call |
 | `server/routes/` | Express route handlers |
@@ -152,8 +159,17 @@ Edit CSVs in `scripts/data/` directly. Restart server after — `mockLoader.ts` 
 ```
 DATABASE_URL="postgresql://crm:crm_secret@localhost:5433/crm_db"
 PORT=3001
-USE_MOCK=false   # true = CSV mock, false = PostgreSQL
+USE_MOCK=false        # true = CSV mock, false = PostgreSQL
+LOGIN_EMAIL="..."     # identifiant de connexion
+LOGIN_PASSWORD="..."  # mot de passe
+JWT_SECRET="..."      # secret long et aléatoire pour signer les tokens
 ```
+
+### Auth
+
+- Cookie httpOnly (`token`) — JWT signé, expire après 8h
+- Toutes les routes `/api/*` requièrent le cookie sauf `/api/auth/login`
+- Frontend : `ProtectedRoute` redirige vers `/login` si cookie absent/expiré
 
 ---
 

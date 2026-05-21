@@ -31,7 +31,16 @@ const dbDatasource: Datasource = {
     return prisma.outreachSuggestion.findMany({ where: { contactId: { in: ids } }, orderBy: { priority: 'asc' } }) as any;
   },
   async getUser() {
-    return { firstName: 'CRM', lastName: 'User', initials: 'CU', company: 'Responsage' };
+    const email = process.env.LOGIN_EMAIL ?? '';
+    const u = await prisma.crmUser.findUnique({ where: { email } });
+    if (!u) return { firstName: 'CRM', lastName: 'User', initials: 'CU', company: 'Responsage' };
+    return {
+      firstName: u.firstName,
+      lastName: u.lastName,
+      initials: (u.firstName[0] + u.lastName[0]).toUpperCase(),
+      company: u.company,
+      email: u.email,
+    };
   },
 };
 
